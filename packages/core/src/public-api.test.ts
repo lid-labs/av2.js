@@ -1,5 +1,5 @@
 /**
- * The public surface of the package (issue #31): the values each entry point exports. A name
+ * The public surface of the package: the values each entry point exports. A name
  * added or removed here is a change of API: update docs/core-js.md with it.
  */
 import { expect, test } from "vitest";

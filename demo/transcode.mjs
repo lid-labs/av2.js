@@ -102,7 +102,7 @@ async function measure(file, mode, seconds) {
       loops.push(line);
       state.loops.push(line);
     });
-    // First pass set apart: compilation and warm-up (plan review, 22/12)
+    // First pass set apart: compilation and warm-up
     const rest = loops.slice(1);
     const sum = (k) => rest.reduce((n, l) => n + l[k], 0);
     const summary = { file, mode, binary: ready.binary, threads: ready.threads, seconds, loops: rest.length,

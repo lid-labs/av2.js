@@ -225,7 +225,7 @@ for (const file of FILES) {
       }
     });
 
-    test("segments 0, 2 then 1 without reset: each one at its own time (issue #72)", async () => {
+    test("segments 0, 2 then 1 without reset: each one at its own time", async () => {
       const { factory } = fakeEncoder();
       const t = await SegmentTranscoder.create(init, { binary: "st", encoderFactory: factory });
       try {

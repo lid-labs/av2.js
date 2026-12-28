@@ -1,5 +1,5 @@
 /**
- * Corrupted inputs (issue #25): truncated and damaged init segments, media segments and samples.
+ * Corrupted inputs: truncated and damaged init segments, media segments and samples.
  * Each one must end in a result or an `Av2Error`, never in a hang or an untyped error, and the
  * intact stream must decode as avmdec right after, through the same object.
  * The damage is drawn from a seeded generator: the same inputs at every run.

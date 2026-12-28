@@ -99,13 +99,13 @@ const waitTime = (video, t, ended) => Promise.race([ended, (async () => {
 })()]);
 
 /**
- * Frames the browser shows, counted by requestVideoFrameCallback (issue #24): calls, distinct
+ * Frames the browser shows, counted by requestVideoFrameCallback: calls, distinct
  * media times, and the counter of the browser itself. `stop()` ends the count and returns it.
  */
 function countPresented(video) {
   const count = { calls: 0, distinct: 0, presentedFrames: null };
   // ?rvfc=0: no callback registered. In Safari the callback itself changes what the counter of
-  // the browser says (issue #24)
+  // the browser says
   if (!video.requestVideoFrameCallback || params.get("rvfc") === "0") return { count, stop: () => ({ ...count }) };
   const times = new Set();
   let handle = 0;
@@ -196,7 +196,7 @@ async function play(clip, { start = null, seek = null, switching = false, height
     await Promise.race([playing, ended]);
     await ended;
     // Counters at the end and one second later: the one of Safari is late at the end and
-    // catches up (issue #24, docs/shaka-plugin.md)
+    // catches up (docs/shaka-plugin.md)
     const atEnd = { quality: quality(video), presented: { ...presented.count } };
     await new Promise((r) => setTimeout(r, 1000));
     const later = { quality: quality(video), presented: presented.stop() };
@@ -256,10 +256,10 @@ const fromUrl = () => play($("clip").value, { start: num("start"), seek: num("se
 
 /** ?auto=all: the 4 streams, then start at 1.3 s and back to 0 on PedestrianArea; one line per playback. */
 async function playAll() {
-  // Test streams only: the Tears of Steel excerpt is not on the temporary site
+  // Test streams only: the Tears of Steel excerpt is left out
   const runs = [...$("clip").options].filter((o) => o.value.endsWith("_kf16")).map((o) => [o.value, {}]);
   runs.push(["pedestrian_1080p_q160_kf16", { start: 1.3, seek: 0 }]);
-  // replay=1 applies to each playback (issue #24)
+  // replay=1 applies to each playback
   const more = { replay: params.get("replay") === "1" };
   for (const [clip, opts] of runs) {
     $("clip").value = clip;
