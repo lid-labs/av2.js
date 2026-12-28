@@ -10,7 +10,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 RESULTS="docs/results/core-js-$(date +%Y%m%d).jsonl"
 rm -f "$ROOT/$RESULTS"
 
-docker run --rm -v "$ROOT:/r" -v av2js-pnpm-store:/pnpm-store -e AV2JS_RESULTS="/r/$RESULTS" \
+docker run --rm -v "$ROOT:/r" -v av2js-pnpm-store:/pnpm-store -e AV2JS_RESULTS="/r/$RESULTS" -e AV2JS_CORPUS=1 \
   av2-node bash -euo pipefail -c '
   pnpm install --frozen-lockfile --store-dir /pnpm-store >/dev/null
   cd packages/core

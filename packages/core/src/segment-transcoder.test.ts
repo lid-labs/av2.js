@@ -14,7 +14,10 @@ import { codecFromAvcC, SegmentTranscoder } from "./segment-transcoder.js";
 
 const MP4 = new URL("../../../work/mp4/", import.meta.url);
 const FILES = ["johnny_720p_q160_kf16.mp4", "pedestrian_1080p_q160_kf16.mp4"];
-if (!FILES.every((f) => existsSync(new URL(f, MP4)))) {
+// Asked for with AV2JS_CORPUS=1 (scripts/test_core_js.sh): then a missing stream fails outright.
+// Without the variable (fresh clone, CI) the tests on these streams are not declared.
+const CORPUS = process.env.AV2JS_CORPUS === "1";
+if (CORPUS && !FILES.every((f) => existsSync(new URL(f, MP4)))) {
   throw new Error("kf16 streams are missing from work/mp4: see docs/core-js.md, 'Reproduce'");
 }
 
@@ -147,7 +150,7 @@ test("codecFromAvcC reads profile, compatibility and level", () => {
   expect(codecFromAvcC(AVCC)).toBe("avc1.640028");
 });
 
-for (const file of FILES) {
+for (const file of CORPUS ? FILES : []) {
   describe(file, () => {
     const { init, segments } = split(new Uint8Array(readFileSync(new URL(file, MP4))));
 

@@ -13,13 +13,16 @@ import type { Av2Sample } from "./fmp4-demuxer.js";
 const WORK = new URL("../../../work/", import.meta.url);
 const MP4 = new URL("mp4/", WORK);
 const REF = new URL("results/avmdec_ref.jsonl", WORK);
-// Missing: fail outright, never a skipped test that would pass for a success
-if (!existsSync(MP4) || !existsSync(REF)) {
+// The corpus is asked for with AV2JS_CORPUS=1 (scripts/test_core_js.sh sets it): if it is then
+// missing, fail outright, never a skipped test that would pass for a success. Without the
+// variable (fresh clone, CI) only the versioned fixtures are tested, and this file says so below.
+const CORPUS = process.env.AV2JS_CORPUS === "1";
+if (CORPUS && (!existsSync(MP4) || !existsSync(REF))) {
   throw new Error("work/mp4 or work/results/avmdec_ref.jsonl is missing: see docs/core-js.md");
 }
-const files = readdirSync(MP4).filter((n) => n.endsWith(".mp4")).sort();
+const files = CORPUS ? readdirSync(MP4).filter((n) => n.endsWith(".mp4")).sort() : [];
 const ref = new Map<string, string>(
-  readFileSync(REF, "utf8").trim().split("\n").map((l) => {
+  !CORPUS ? [] : readFileSync(REF, "utf8").trim().split("\n").map((l) => {
     const r = JSON.parse(l) as { file: string; hash: string };
     return [r.file, r.hash];
   }),
@@ -165,7 +168,9 @@ for (const name of files) {
   });
 }
 
-test("refuses a track with in-band configuration (au02)", () => {
+test.skipIf(CORPUS)("corpus tests not run: set AV2JS_CORPUS=1 with the streams in work/", () => {});
+
+test.runIf(CORPUS)("refuses a track with in-band configuration (au02)", () => {
   const { init } = split(new Uint8Array(readFileSync(new URL(files[0]!, MP4))));
   const copy = init.slice();
   const at = Buffer.from(copy).indexOf("av02", Buffer.from(copy).indexOf("stsd")); // not the ftyp brand

@@ -1,0 +1,39 @@
+# Type check, unit tests on the versioned fixtures and build of both packages. The tests on the
+# full corpus (AV2JS_CORPUS=1) and the browser tests need streams the repository does not
+# version: they run locally (CONTRIBUTING.md).
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # A draft pull request is not ready: no minutes spent on it
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+      # pnpm version read from the packageManager field of package.json
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+      - run: pnpm install --frozen-lockfile
+      # The plugin imports the types and the client of the core: build it first
+      - run: pnpm -C packages/core build
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
