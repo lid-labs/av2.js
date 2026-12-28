@@ -22,7 +22,7 @@ iPhone 16**, and the decoder is bit-exact with the AVM reference decoder on the 
 Same idea as [hevc.js](https://github.com/lid-labs/hevc.js), by the same author, applied to AV2.
 
 **Status: v0.1.0**, a first release: `npm install @av2js/shaka-plugin @av2js/core shaka-player`.
-A [live demo](https://lid-labs.github.io/av2.js/) runs in your browser; what comes next is in the
+A [live demo](https://av2js.dev/) runs in your browser; what comes next is in the
 [roadmap](ROADMAP.md).
 
 ## Scope

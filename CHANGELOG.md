@@ -5,6 +5,10 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Changed
+
+- The website is served from https://av2js.dev; the README files link to it.
+
 ## [0.1.0] - 2026-12-28
 
 ### Added
