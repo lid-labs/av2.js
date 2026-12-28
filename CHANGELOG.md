@@ -18,5 +18,7 @@ All notable changes to this project are documented in this file. The format is b
   Tears of Steel in the third-party notices; social preview image of the website.
 - Continuous integration (type check, unit tests on the fixtures, build) and Dependabot. The tests
   on the unversioned streams run only with `AV2JS_CORPUS=1`, set by `scripts/test_core_js.sh`.
+- Website deployed to GitHub Pages by a workflow; the Tears of Steel excerpt of its demo is
+  versioned under `site/streams/`.
 - Test streams rebuilt from the repository alone: `docker/bench.Dockerfile`, `scripts/build_avm.sh`,
   `scripts/fetch_clips.sh`, `scripts/encode_edge_streams.sh`, `scripts/mp4_roundtrip.py`.

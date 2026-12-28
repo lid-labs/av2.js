@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Produit par scripts/make_dash.py depuis tos_356.mp4, tos_534.mp4, tos_800.mp4 -->
+<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" profiles="urn:mpeg:dash:profile:isoff-live:2011"
+     type="static" mediaPresentationDuration="PT14.667S" minBufferTime="PT2S">
+  <Period id="0" start="PT0S">
+    <AdaptationSet id="0" contentType="video" mimeType="video/mp4" segmentAlignment="true">
+      <SegmentTemplate timescale="24" initialization="$RepresentationID$/init.mp4"
+                       media="$RepresentationID$/seg-$Number$.m4s" startNumber="1">
+        <SegmentTimeline>
+        <S t="0" d="48"/>
+        <S d="48"/>
+        <S d="48"/>
+        <S d="48"/>
+        <S d="48"/>
+        <S d="48"/>
+        <S d="48"/>
+        <S d="16"/>
+        </SegmentTimeline>
+      </SegmentTemplate>
+      <Representation id="tos_356" codecs="av02.0002M" bandwidth="405888"
+                      width="854" height="356" frameRate="24"/>
+      <Representation id="tos_534" codecs="av02.0003M" bandwidth="821904"
+                      width="1280" height="534" frameRate="24"/>
+      <Representation id="tos_800" codecs="av02.0004M" bandwidth="1680264"
+                      width="1920" height="800" frameRate="24"/>
+    </AdaptationSet>
+  </Period>
+</MPD>
