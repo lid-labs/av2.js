@@ -22,7 +22,7 @@ Nothing here is a promise of a date.
 
 ## Not planned
 
-- A native-speed decoder: where a browser decodes AV2 itself, the plugin stays out of the way.
+- Replacing a browser's own AV2 decoder: av2.js is for the browsers that do not have one.
 - Encoding AV2 in the browser.
 
 Ideas and requests are welcome in the

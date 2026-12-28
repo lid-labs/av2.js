@@ -5,17 +5,16 @@
 [![Star on GitHub](https://img.shields.io/github/stars/lid-labs/av2.js?style=for-the-badge&logo=github&label=Star%20on%20GitHub&color=38bdf8)](https://github.com/lid-labs/av2.js)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 
-**Play AV2 video in browsers that have no AV2 decoder. No browser plugin. No second encode.**
+**Play AV2 video in browsers that have no AV2 decoder. No browser plugin. No second encode on your servers.**
 
 av2.js runs [dav2d](https://code.videolan.org/videolan/dav2d), VideoLAN's AV2 decoder, in
 WebAssembly with hand-written SIMD128 kernels, re-encodes each segment to H.264 with WebCodecs
 in a Web Worker, and hands it to Media Source Extensions through a
 [Shaka Player](https://github.com/shaka-project/shaka-player) transmuxer. A DASH stream with
-`av02` tracks then plays in a plain `<video>` element. Where the browser decodes AV2 itself,
-the plugin stays out of the way.
+`av02` tracks then plays in a plain `<video>` element.
 
-**1080p at 104 fps through the whole chain on a Mac M4 Pro, 47 fps on an iPhone 16**, and the
-decoder is bit-exact with the AVM reference decoder on all 8 test streams —
+**Up to 104 fps in 1080p through the whole chain in Chrome on a Mac M4 Pro, 47 fps on an
+iPhone 16**, and the decoder is bit-exact with the AVM reference decoder on the 8 test streams —
 [performance](#performance), [verification](#verification).
 
 Same idea as [hevc.js](https://github.com/lid-labs/hevc.js), by the same author, applied to AV2.
@@ -52,6 +51,7 @@ Serve the `dist/` and `wasm/` folders of `@av2js/core` side by side: the worker 
 decoder from `../wasm/` next to its own folder.
 
 ```bash
+mkdir -p public/av2js
 cp -r node_modules/@av2js/core/dist node_modules/@av2js/core/wasm public/av2js/
 ```
 
@@ -83,15 +83,15 @@ measured on an iPhone 16), and the picture goes through a second, fast encode in
 | Cross-origin isolation (COOP and COEP headers) | Threads (`SharedArrayBuffer`) | The single-threaded decoder is used |
 
 The Shaka demo is run by the test suite in Playwright's Chromium, Firefox and WebKit; the
-measurements below were taken by hand in Chrome, Firefox and Safari on a Mac and on an
-iPhone 16.
+measurements below were taken by hand in Chrome, Firefox and Safari on a Mac, and in Chrome
+on an iPhone 16 (WebKit engine, like every iOS browser).
 
 ## Performance
 
 Frames per second through the whole chain (decode and encode), 4 threads, measured in
 December 2026 on short 8-bit test streams:
 
-| Stream | Chrome, Mac M4 Pro | Firefox, Mac | Safari, Mac | iPhone 16 |
+| Stream | Chrome, Mac M4 Pro | Firefox, Mac | Safari, Mac | Chrome iOS, iPhone 16 |
 |---|---:|---:|---:|---:|
 | PedestrianArea, 1080p | 104.5 | 63.7 | 99.7 | 46.6 |
 | CrowdRun, 1080p (50 fps source) | 69.4 | 44.4 | 65.5 | 28.0 |
@@ -105,11 +105,13 @@ that were ruled out: [`docs/transcode.md`](docs/transcode.md).
 - **Bit-exact with the reference decoder.** The frames decoded from the 8 test streams have the
   same hash as those of avmdec, the decoder of the AVM reference software, in both binaries
   and when decoding segment by segment: [`docs/core-js.md`](docs/core-js.md).
-- **A whole film.** The 12 minutes of Tears of Steel (17,616 frames) played to the end on an
-  iPhone without a lost frame: [`docs/shaka-plugin.md`](docs/shaka-plugin.md).
-- **Every change to the decoder.** A change that moves a hash is a bug;
-  `scripts/build_core_wasm.sh` checks the kernels against the C code of dav2d and the hashes
-  against avmdec.
+- **A whole film.** The 12 minutes of Tears of Steel (17,616 frames, 800p) played to the end
+  in Safari on an iPhone, from a local server, without a lost frame:
+  [`docs/memory.md`](docs/memory.md).
+- **The rule for every change to the decoder.** A change that moves a hash is a bug;
+  `scripts/build_core_wasm.sh` checks the kernels against the C code of dav2d (GDF excepted,
+  covered by the hashes) and the hashes against avmdec. It is run by hand: there is no
+  continuous integration yet.
 
 ## Packages
 
@@ -125,13 +127,14 @@ src/dav2d/              dav2d, with the SIMD128 kernels
 src/av2js/              the C API compiled to WebAssembly
 demo/                   test pages driven by the browser tests
 site/                   sources of https://av2js.dev
-scripts/, tests/        builds and tests, all run in Docker
+scripts/, tests/        builds and tests; the tools run in Docker
 docs/                   design notes and dated measurements
 ```
 
 ## Development
 
-Nothing is installed on the host: the tools run in Docker images.
+Nothing is installed on the host: the tools run in Docker images (the scripts also call the
+host's `python3`).
 
 ```bash
 docker build -t av2-node -f docker/node.Dockerfile docker
@@ -140,8 +143,10 @@ scripts/test_shaka_plugin.sh   # same for the plugin
 scripts/test_shaka_browser.sh  # the Shaka demo in Chromium, Firefox and WebKit
 ```
 
-The end-to-end tests need AV2 streams under `work/`, which is not versioned;
-[`docs/content.md`](docs/content.md) says how each one is produced.
+The end-to-end tests need AV2 streams under `work/`, which is not versioned.
+[`docs/core-js.md`](docs/core-js.md) and [`docs/content.md`](docs/content.md) give the commands
+that produced them, but they rely on the AVM reference tools and on source clips that the
+repository does not provide yet: see the [roadmap](ROADMAP.md).
 
 [CONTRIBUTING.md](CONTRIBUTING.md) describes the setup, the tests and the pull request process;
 [SECURITY.md](SECURITY.md) says how to report a vulnerability;
