@@ -131,7 +131,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 - **Where**: peer dependency of `@av2js/shaka-plugin` (`shaka-player >=5.3`), neither included
   nor copied in the packages. Only the site assembled by `scripts/build_site.sh` ships a copy
-  of it (`vendor/shaka-player/shaka-player.compiled.js`, version 5.3.9), with its
+  of it (`vendor/shaka-player/shaka-player.compiled.js`, the version pinned in
+  `packages/shaka-plugin/package.json`), with its
   `LICENSE` alongside. The npm package has no NOTICE file.
 - **Licence**: Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0 (full text
   in the npm package's `LICENSE`).
