@@ -8,7 +8,7 @@ fragmented MP4 by av2_mux. They cover what the CTC clips of work/ never exercise
 (BT.601, full range, BT.2020) on flat patches. Each colour stream comes with an H.264 reference of the
 same patches (x264, same colour description), which the browser test plays next to our output.
 
-Needs the av2-bench image, the Linux build of AVM (../av2-encoder/work/linux/avm-build) and
+Needs the av2-bench image, AVM built by scripts/build_avm.sh (work/linux/avm-build) and
 av2-tools (work/av2-tools, scripts/build_av2_tools.sh). Intermediate files go to work/fixtures/.
 Usage: /usr/bin/python3 -I scripts/make_fixtures.py
 Writes packages/core/fixtures/<name>.mp4, <name>.h264.mp4 for the colour streams, and
@@ -22,7 +22,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ENC_WORK = os.path.realpath(os.path.join(ROOT, "..", "av2-encoder", "work"))
+ENC_WORK = os.path.join(ROOT, "work")
 TMP = os.path.join(ROOT, "work", "fixtures")
 OUT = os.path.join(ROOT, "packages", "core", "fixtures")
 FRAMES = 4
