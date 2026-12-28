@@ -5,6 +5,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-28
+
 ### Added
 
 - `@av2js/core`: AV2 decoder (dav2d compiled to WebAssembly, single- and multi-threaded builds,

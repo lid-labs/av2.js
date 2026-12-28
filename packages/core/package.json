@@ -1,7 +1,6 @@
 {
   "name": "@av2js/core",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "AV2 video decoder for the browser: dav2d in WebAssembly, an fMP4 demuxer for av02 tracks and an AV2 to H.264 segment transcoder on WebCodecs",
   "keywords": [
     "av2",
@@ -58,6 +57,9 @@
     "type": "git",
     "url": "https://github.com/lid-labs/av2.js.git",
     "directory": "packages/core"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "tsup && tsc -p tsconfig.build.json",

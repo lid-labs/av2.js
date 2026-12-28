@@ -7,8 +7,6 @@ segments with WebCodecs, ready for Media Source Extensions.
 To play AV2 in Shaka Player, use [`@av2js/shaka-plugin`](https://github.com/lid-labs/av2.js/tree/main/packages/shaka-plugin),
 which wraps this package.
 
-> Pre-release: the package is not on npm yet.
-
 ```bash
 npm install @av2js/core
 ```

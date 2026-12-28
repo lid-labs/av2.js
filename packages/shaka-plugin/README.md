@@ -4,8 +4,6 @@
 (`av02` in fragmented MP4, DASH) in a browser without an AV2 decoder: each segment is decoded
 in WebAssembly and re-encoded to H.264 with WebCodecs, in a worker (`@av2js/core`).
 
-> Pre-release: the package is not on npm yet.
-
 ```bash
 npm install @av2js/shaka-plugin @av2js/core shaka-player
 ```
