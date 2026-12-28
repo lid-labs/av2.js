@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shaka Player AV2 Plugin — AV2 Browser Fallback via WebAssembly | av2.js</title>
+  <meta name="description" content="Drop-in AV2 plugin for Shaka Player. Registers a Shaka transmuxer that transcodes AV2 to H.264 client-side via WebAssembly and WebCodecs. npm install @av2js/shaka-plugin.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#0a0a0b">
+  <link rel="canonical" href="https://av2js.dev/docs/shaka-plugin.html">
+
+  <meta property="og:title" content="Shaka Player AV2 Plugin — AV2 Browser Fallback via WebAssembly | av2.js">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://av2js.dev/docs/shaka-plugin.html">
+  <meta property="og:site_name" content="av2.js">
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>▶</text></svg>">
+
+  <!-- crossorigin: the pages are cross-origin isolated (COEP require-corp) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" crossorigin="anonymous">
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../tailwind.css">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body class="bg-ink text-bone font-sans">
+  <nav class="site-nav">
+    <a href="../" class="site-nav-brand">av2.js</a>
+    <div class="site-nav-links">
+      <a href="../#playground">Shaka demo</a>
+      <a href="../docs/shaka-plugin.html" class="active" aria-current="page">Docs</a>
+    </div>
+    <a class="site-star" href="https://github.com/lid-labs/av2.js" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>Star</a>
+  </nav>
+
+  <!-- Hero -->
+  <header class="px-6 py-20" aria-label="Introduction">
+    <div class="max-w-3xl mx-auto text-center">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/10 border border-accent/20 text-accent-light text-sm font-medium mb-8">
+        @av2js/shaka-plugin
+      </div>
+
+      <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight leading-[1.1] mb-6">
+        <span class="text-white">AV2 Plugin for </span><span class="gradient-text">Shaka Player</span>
+      </h1>
+
+      <p class="text-xl md:text-2xl text-silver max-w-2xl mx-auto mb-4 leading-relaxed">
+        Play AV2 DASH streams in a browser without an AV2 decoder. <span class="text-white font-semibold">One registration call.</span>
+      </p>
+
+      <p class="text-lg text-silver/70 mb-12">
+        Registers a Shaka <code class="font-mono text-accent-light">Transmuxer</code> that transcodes each AV2 segment to H.264, in a worker: WebAssembly decoding, WebCodecs encoding.
+      </p>
+
+      <div class="flex flex-wrap gap-4 justify-center">
+        <a href="../#playground" class="inline-flex items-center gap-2 px-6 py-3 bg-accent/15 text-accent-light font-semibold rounded-lg border border-accent/25 hover:bg-accent/25 transition-colors">
+          Live demo
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Quick start -->
+    <section class="px-6 py-20" aria-label="Quick start">
+      <div class="max-w-3xl mx-auto">
+        <h2 class="text-3xl md:text-4xl font-bold text-white text-center mb-4">Quick start</h2>
+        <p class="text-silver text-center max-w-2xl mx-auto mb-12">
+          Install the packages, serve the worker and the decoder, register the transmuxer, load your stream.
+        </p>
+
+        <div class="code-block rounded-xl p-6 mb-6">
+          <div class="flex items-center gap-2 mb-4" aria-hidden="true">
+            <div class="w-3 h-3 rounded-full bg-red-500/60"></div>
+            <div class="w-3 h-3 rounded-full bg-yellow-500/60"></div>
+            <div class="w-3 h-3 rounded-full bg-green-500/60"></div>
+            <span class="text-xs text-silver/50 ml-2 font-mono">terminal</span>
+          </div>
+          <pre class="text-sm font-mono leading-relaxed overflow-x-auto"><code><span class="text-silver/50">$</span> <span class="text-accent">npm install</span> @av2js/shaka-plugin @av2js/core shaka-player</code></pre>
+        </div>
+
+        <div class="code-block rounded-xl p-6">
+          <div class="flex items-center gap-2 mb-4" aria-hidden="true">
+            <div class="w-3 h-3 rounded-full bg-red-500/60"></div>
+            <div class="w-3 h-3 rounded-full bg-yellow-500/60"></div>
+            <div class="w-3 h-3 rounded-full bg-green-500/60"></div>
+            <span class="text-xs text-silver/50 ml-2 font-mono">app.js</span>
+          </div>
+          <pre class="text-sm font-mono leading-relaxed overflow-x-auto"><code><span class="text-accent">import</span> shaka <span class="text-accent">from</span> <span class="text-green-400">'shaka-player'</span>;
+<span class="text-accent">import</span> { registerAv2Transmuxer } <span class="text-accent">from</span> <span class="text-green-400">'@av2js/shaka-plugin'</span>;
+
+<span class="text-silver/50">// Register once — Shaka routes av02 tracks through the transmuxer</span>
+<span class="text-accent">const</span> av2 = registerAv2Transmuxer(shaka, {
+  <span class="text-silver/50">// dist/transcode-worker.js of @av2js/core, served by your application</span>
+  workerUrl: <span class="text-accent">new</span> URL(<span class="text-green-400">'/av2js/dist/transcode-worker.js'</span>, location.href),
+});
+
+<span class="text-accent">const</span> video = document.querySelector(<span class="text-green-400">'video'</span>);
+<span class="text-accent">const</span> player = <span class="text-accent">new</span> shaka.Player();
+<span class="text-accent">await</span> player.attach(video);
+<span class="text-accent">await</span> player.load(<span class="text-green-400">'https://example.com/av2/manifest.mpd'</span>);
+
+<span class="text-silver/50">// av2.unregister() removes the transmuxer</span></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Serving the files -->
+    <section class="px-6 py-20" aria-label="Serving the worker and the decoder">
+      <div class="max-w-3xl mx-auto">
+        <h2 class="text-3xl md:text-4xl font-bold text-white text-center mb-4">Serving the worker and the decoder</h2>
+        <p class="text-silver text-center max-w-2xl mx-auto mb-12">
+          The worker loads the WebAssembly decoder from <code class="font-mono text-accent-light">../wasm/</code>, next to its own <code class="font-mono text-accent-light">dist/</code> folder: serve both folders of <code class="font-mono text-accent-light">@av2js/core</code> side by side.
+        </p>
+        <div class="space-y-4">
+          <div class="flex gap-4 px-4 py-3 rounded-lg bg-smoke">
+            <span class="text-accent font-mono text-sm font-bold">1</span>
+            <div><span class="text-white text-sm font-medium">Copy <code class='font-mono'>dist/</code> and <code class='font-mono'>wasm/</code> of @av2js/core</span><span class="text-silver text-sm"> &mdash; for instance to <code class='font-mono'>/av2js/dist/</code> and <code class='font-mono'>/av2js/wasm/</code>, and point <code class='font-mono'>workerUrl</code> at <code class='font-mono'>dist/transcode-worker.js</code></span></div>
+          </div>
+          <div class="flex gap-4 px-4 py-3 rounded-lg bg-smoke">
+            <span class="text-accent font-mono text-sm font-bold">2</span>
+            <div><span class="text-white text-sm font-medium">Cross-origin isolation is optional</span><span class="text-silver text-sm"> &mdash; with the <code class='font-mono'>Cross-Origin-Opener-Policy: same-origin</code> and <code class='font-mono'>Cross-Origin-Embedder-Policy: require-corp</code> headers, the multi-threaded decoder is used; without them, the single-threaded one</span></div>
+          </div>
+          <div class="flex gap-4 px-4 py-3 rounded-lg bg-smoke">
+            <span class="text-accent font-mono text-sm font-bold">3</span>
+            <div><span class="text-white text-sm font-medium">The browser needs a WebCodecs H.264 encoder</span><span class="text-silver text-sm"> &mdash; <code class='font-mono'>VideoEncoder</code>; a browser without one cannot use the plugin</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="px-6 py-20" aria-label="How it works">
+      <div class="max-w-5xl mx-auto">
+        <h2 class="text-3xl md:text-4xl font-bold text-white text-center mb-4">How it works</h2>
+        <p class="text-silver text-center max-w-2xl mx-auto mb-12">
+          A native Shaka transmuxer. Shaka handles the manifest, ABR and buffering — the plugin only converts bytes.
+        </p>
+
+        <div class="flex flex-col md:flex-row items-center justify-center gap-3 md:gap-6 mb-12" role="img" aria-label="Shaka transmuxer pipeline: register a transmuxer for av02, Shaka feeds AV2 segments, decode in WebAssembly, encode H.264, mux fMP4, return to Shaka">
+          <div class="pipeline-step code-block rounded-lg px-4 py-3 text-center">
+            <div class="text-xs text-accent font-mono mb-1">register</div>
+            <div class="text-sm text-silver">Transmuxer (av02)</div>
+          </div>
+          <div class="pipeline-step code-block rounded-lg px-4 py-3 text-center">
+            <div class="text-xs text-accent font-mono mb-1">Shaka calls</div>
+            <div class="text-sm text-silver">transmux(segment)</div>
+          </div>
+          <div class="pipeline-step code-block rounded-lg px-4 py-3 text-center">
+            <div class="text-xs text-accent font-mono mb-1">demux + decode</div>
+            <div class="text-sm text-silver">AV2 &rarr; YUV</div>
+          </div>
+          <div class="pipeline-step code-block rounded-lg px-4 py-3 text-center">
+            <div class="text-xs text-accent font-mono mb-1">encode + mux</div>
+            <div class="text-sm text-silver">YUV &rarr; H.264 fMP4</div>
+          </div>
+          <div class="code-block rounded-lg px-4 py-3 text-center border-accent/30">
+            <div class="text-xs text-accent font-mono mb-1">return</div>
+            <div class="text-sm text-white font-medium">H.264 to Shaka</div>
+          </div>
+        </div>
+
+        <div class="max-w-3xl mx-auto space-y-4">
+          <div class="flex gap-4 px-4 py-3 rounded-lg bg-smoke">
+            <span class="text-accent font-mono text-sm font-bold">1</span>
+            <div><span class="text-white text-sm font-medium">Registers a transmuxer for <code class='font-mono'>video/mp4; codecs="av02"</code></span><span class="text-silver text-sm"> &mdash; at Shaka's <code class='font-mono'>PREFERRED</code> priority, which leaves <code class='font-mono'>APPLICATION</code> free for other <code class='font-mono'>video/mp4</code> plugins</span></div>
+          </div>
+          <div class="flex gap-4 px-4 py-3 rounded-lg bg-smoke">
+            <span class="text-accent font-mono text-sm font-bold">2</span>
+            <div><span class="text-white text-sm font-medium">The worker starts at the first segment</span><span class="text-silver text-sm"> &mdash; Shaka creates and destroys transmuxers while probing; the constructor has no side effect</span></div>
+          </div>
+          <div class="flex gap-4 px-4 py-3 rounded-lg bg-smoke">
+            <span class="text-accent font-mono text-sm font-bold">3</span>
+            <div><span class="text-white text-sm font-medium">The AV2 init segment yields nothing</span><span class="text-silver text-sm"> &mdash; the H.264 init only exists after the first encoded frame, and is returned with the first media segment</span></div>
+          </div>
+          <div class="flex gap-4 px-4 py-3 rounded-lg bg-smoke">
+            <span class="text-accent font-mono text-sm font-bold">4</span>
+            <div><span class="text-white text-sm font-medium">Each media segment is transcoded</span><span class="text-silver text-sm"> &mdash; demuxed, decoded by dav2d in WebAssembly, encoded by WebCodecs, muxed to fragmented MP4, and declared to MSE as <code class='font-mono'>avc1.640028</code></span></div>
+          </div>
+          <div class="flex gap-4 px-4 py-3 rounded-lg bg-smoke">
+            <span class="text-accent font-mono text-sm font-bold">5</span>
+            <div><span class="text-white text-sm font-medium">A seek resets the transcoder</span><span class="text-silver text-sm"> &mdash; when a segment does not follow the previous one, the demuxer and the encoder start again from scratch</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Options -->
+    <section class="px-6 py-20" aria-label="Options">
+      <div class="max-w-3xl mx-auto">
+        <h2 class="text-3xl md:text-4xl font-bold text-white text-center mb-4">Options</h2>
+        <p class="text-silver text-center max-w-2xl mx-auto mb-12">
+          <code class="font-mono text-accent-light">registerAv2Transmuxer(shaka, options)</code> returns a handle with <code class="font-mono text-accent-light">priority</code> and <code class="font-mono text-accent-light">unregister()</code>.
+        </p>
+        <div class="code-block rounded-xl p-6 overflow-x-auto">
+          <table>
+            <thead><tr><th>Option</th><th>Type</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td class="font-mono param-name">workerUrl</td><td>string | URL</td><td>Required. URL of <code class="font-mono">dist/transcode-worker.js</code> of @av2js/core.</td></tr>
+              <tr><td class="font-mono param-name">threads</td><td>number</td><td>Decoder threads, 1 to 8. Default: the available cores.</td></tr>
+              <tr><td class="font-mono param-name">binary</td><td>"st" | "mt"</td><td>Forces the single- or multi-threaded decoder. Default: multi-threaded when the page is cross-origin isolated and <code class="font-mono">threads</code> is above 1.</td></tr>
+              <tr><td class="font-mono param-name">bitrate</td><td>number</td><td>H.264 bit rate in bit/s. Default: 0.1 bit per pixel.</td></tr>
+              <tr><td class="font-mono param-name">priority</td><td>number</td><td>Shaka plugin priority. Default: <code class="font-mono">PREFERRED</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Errors -->
+    <section class="px-6 py-20" aria-label="Errors">
+      <div class="max-w-3xl mx-auto">
+        <h2 class="text-3xl md:text-4xl font-bold text-white text-center mb-4">Errors</h2>
+        <p class="text-silver text-center max-w-2xl mx-auto mb-12">
+          A failed transcode becomes Shaka error 3018 (<code class="font-mono text-accent-light">TRANSMUXING_FAILED</code>), critical, with the original error in <code class="font-mono text-accent-light">data[0]</code>.
+          A refused stream leaves an <code class="font-mono text-accent-light">Av2Error</code> there, whose <code class="font-mono text-accent-light">code</code> says why.
+        </p>
+        <div class="code-block rounded-xl p-6 overflow-x-auto">
+          <table>
+            <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td class="font-mono param-name">unsupported-bit-depth</td><td>The stream is not 8-bit.</td></tr>
+              <tr><td class="font-mono param-name">unsupported-chroma-format</td><td>The stream is not 4:2:0.</td></tr>
+              <tr><td class="font-mono param-name">unsupported-dimensions</td><td>The displayed picture has an odd width or height.</td></tr>
+              <tr><td class="font-mono param-name">decode-error</td><td>The decoder failed on the data (corrupted or truncated stream).</td></tr>
+              <tr><td class="font-mono param-name">invalid-container</td><td>The MP4 is malformed.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="px-6 py-20" aria-label="Frequently asked questions">
+      <div class="max-w-3xl mx-auto">
+        <h2 class="text-3xl md:text-4xl font-bold text-white text-center mb-12">Questions</h2>
+        <div class="space-y-4">
+          <details>
+            <summary>Do I need special server headers?</summary>
+            <div class="faq-answer">No, but they help. Without cross-origin isolation the single-threaded decoder is used. With the COOP and COEP headers, the multi-threaded one is, on a fixed 256 MiB shared memory.</div>
+          </details>
+          <details>
+            <summary>Which streams are supported?</summary>
+            <div class="faq-answer">DASH with <code class='font-mono'>av02</code> video in fragmented MP4, 8-bit 4:2:0, with even displayed dimensions. Audio and video multiplexed in one representation are not supported.</div>
+          </details>
+          <details>
+            <summary>Can it run next to the hevc.js plugin?</summary>
+            <div class="faq-answer">The two plugins register at different Shaka priorities, so neither replaces the other. This was tested with a stand-in plugin in the hevc.js slot, not yet with the hevc.js package itself.</div>
+          </details>
+          <details>
+            <summary>Does it work in Shaka's transmux worker?</summary>
+            <div class="faq-answer">No. Shaka's <code class='font-mono'>mediaSource.transmuxWorkerUrl</code> is not supported: the plugin would not be registered there. It already runs the transcoding in its own worker.</div>
+          </details>
+          <details>
+            <summary>Which Shaka Player versions?</summary>
+            <div class="faq-answer">5.3 and later: the plugin returns the H.264 init segment together with the first media segment. It is tested with 5.3.9.</div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="px-6 py-12 border-t border-ash">
+    <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="text-silver/50 text-sm">
+        <a href="../" class="text-silver hover:text-white">Home</a> &middot;
+        <a href="https://github.com/lid-labs/av2.js" class="text-silver hover:text-white" rel="noopener noreferrer" target="_blank">GitHub</a>
+      </div>
+      <div class="text-silver/50 text-sm">
+        <a href="../legal.html" class="text-silver hover:text-white">Mentions légales</a> &middot; &copy; Lion informatique et Développement (LID) &middot; Built by <a href="https://www.developpement.ai" class="text-accent hover:text-accent-light" rel="noopener noreferrer" target="_blank">developpement.ai</a>
+      </div>
+    </div>
+  </footer>
+  <!-- crossorigin: under COEP the script must come with CORS (its compressed responses carry no
+       Cross-Origin-Resource-Policy header, measured on 28/12/2026) -->
+  <script data-goatcounter="https://av2js.goatcounter.com/count" async src="https://gc.zgo.at/count.js" crossorigin="anonymous"></script>
+</body>
+</html>

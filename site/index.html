@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>av2.js — Play AV2 in Any Browser | WebAssembly Decoder for Shaka Player</title>
+  <meta name="description" content="Play AV2 in a browser that has no AV2 decoder. Open-source WebAssembly decoder with a drop-in plugin for Shaka Player. Client-side AV2 to H.264 transcoding for DASH. MIT license.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#0a0a0b">
+  <link rel="canonical" href="https://av2js.dev">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="av2.js — Play AV2 in Any Browser via WebAssembly">
+  <meta property="og:description" content="Open-source AV2 decoder in WebAssembly with a drop-in plugin for Shaka Player. Client-side AV2 to H.264 transcoding. No double-encoding.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://av2js.dev">
+  <meta property="og:site_name" content="av2.js">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>▶</text></svg>">
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "av2.js",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Play AV2 in a browser that has no AV2 decoder. Open-source WebAssembly decoder with a drop-in plugin for Shaka Player. Client-side AV2 to H.264 transcoding.",
+    "license": "https://opensource.org/licenses/MIT",
+    "url": "https://av2js.dev",
+    "codeRepository": "https://github.com/lid-labs/av2.js",
+    "programmingLanguage": ["C", "TypeScript", "WebAssembly"],
+    "author": {
+      "@type": "Organization",
+      "name": "Lion informatique et Développement",
+      "alternateName": "LID",
+      "url": "https://www.developpement.ai"
+    }
+  }
+  </script>
+
+  <!-- crossorigin: the pages are cross-origin isolated (COEP require-corp) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" crossorigin="anonymous">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="tailwind.css">
+  <link rel="stylesheet" href="site.css">
+
+  <!-- Cross-origin isolation on a host without COOP and COEP headers (multi-threaded decoder) -->
+  <script src="coi.js"></script>
+
+  <!-- The plugin imports the client of the worker from @av2js/core -->
+  <script type="importmap">
+  { "imports": { "@av2js/core/client": "./av2js/core/dist/transcode-client.js" } }
+  </script>
+</head>
+<body class="bg-ink text-bone font-sans">
+  <!-- Nav -->
+  <nav class="site-nav">
+    <a href="./" class="site-nav-brand">av2.js</a>
+    <div class="site-nav-links">
+      <a href="./#playground">Shaka demo</a>
+      <a href="./docs/shaka-plugin.html">Docs</a>
+    </div>
+    <a class="site-star" href="https://github.com/lid-labs/av2.js" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>Star</a>
+  </nav>
+  <!-- Hero -->
+  <header class="hero" aria-label="Introduction">
+    <div class="hero-inner">
+      <h1>av2.js</h1>
+      <p class="hero-lead">Play AV2 in any browser without native support.</p>
+      <p class="hero-sub">
+        No browser plugin. No double-encoding.
+        An AV2 decoder compiled to WebAssembly, with a drop-in plugin for Shaka Player.
+        Needs WebCodecs H.264 encoding.
+      </p>
+      <nav class="hero-actions" aria-label="Primary actions">
+        <a href="https://github.com/lid-labs/av2.js" target="_blank" rel="noopener noreferrer" class="btn-star btn-star-lg">
+          <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+          Star on GitHub
+        </a>
+        <a href="#playground" class="btn-demo">Try the live demo</a>
+      </nav>
+      <ul class="hero-proof">
+        <li>Bit-exact with the AVM reference decoder</li>
+        <li>1080p in real time on a laptop</li>
+        <li>Open source, MIT license</li>
+      </ul>
+    </div>
+  </header>
+  <main>
+    <!-- Numbers -->
+    <section class="px-6 py-20" aria-label="Key metrics">
+      <div class="max-w-5xl mx-auto">
+        <h2 class="sr-only">AV2 WebAssembly Decoder Performance</h2>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+          <div class="stat-card rounded-xl p-6 text-center transition-all">
+            <div class="text-4xl md:text-5xl font-extrabold text-white mb-2">104<span class="text-accent text-2xl">fps</span></div>
+            <div class="text-sm text-silver uppercase tracking-wider">1080p, decode + encode</div>
+            <div class="text-xs text-silver/50 mt-1">Chrome on a Mac M4 Pro, 4 threads</div>
+          </div>
+          <div class="stat-card rounded-xl p-6 text-center transition-all">
+            <div class="text-4xl md:text-5xl font-extrabold text-white mb-2">47<span class="text-accent text-2xl">fps</span></div>
+            <div class="text-sm text-silver uppercase tracking-wider">1080p on a phone</div>
+            <div class="text-xs text-silver/50 mt-1">same stream, on an iPhone 16</div>
+          </div>
+          <div class="stat-card rounded-xl p-6 text-center transition-all">
+            <div class="text-4xl md:text-5xl font-extrabold text-white mb-2">8<span class="text-accent">/8</span></div>
+            <div class="text-sm text-silver uppercase tracking-wider">test streams bit-exact</div>
+            <div class="text-xs text-silver/50 mt-1">same frame hash as the AVM reference decoder</div>
+          </div>
+          <div class="stat-card rounded-xl p-6 text-center transition-all">
+            <div class="text-4xl md:text-5xl font-extrabold text-white mb-2">399<span class="text-accent text-2xl">kB</span></div>
+            <div class="text-sm text-silver uppercase tracking-wider">WASM decoder</div>
+            <div class="text-xs text-silver/50 mt-1">gzipped, single-thread build</div>
+          </div>
+          <div class="stat-card rounded-xl p-6 text-center transition-all">
+            <div class="text-4xl md:text-5xl font-extrabold text-white mb-2">17,616</div>
+            <div class="text-sm text-silver uppercase tracking-wider">frames, none lost</div>
+            <div class="text-xs text-silver/50 mt-1">a 12-minute film played through Shaka on an iPhone</div>
+          </div>
+          <div class="stat-card rounded-xl p-6 text-center transition-all">
+            <div class="text-4xl md:text-5xl font-extrabold text-white mb-2">1</div>
+            <div class="text-sm text-silver uppercase tracking-wider">registration call</div>
+            <div class="text-xs text-silver/50 mt-1">a Shaka Player transmuxer</div>
+          </div>
+        </div>
+        <p class="text-center text-xs text-silver/50 mt-6">
+          Measured in December 2026 on short 8-bit test streams; a harder 1080p stream at 50 fps reaches 69 fps on the Mac and 28 fps on the phone.
+          Conditions and raw results: <a href="https://github.com/lid-labs/av2.js/tree/main/docs" class="text-accent hover:text-accent-light" rel="noopener noreferrer" target="_blank">docs/</a> in the repository.
+        </p>
+      </div>
+    </section>
+
+    <!-- Pipeline -->
+    <section class="px-6 py-20" aria-label="How av2.js works">
+      <div class="max-w-5xl mx-auto">
+        <h2 class="text-3xl md:text-4xl font-bold text-white text-center mb-4">How AV2 to H.264 client-side transcoding works</h2>
+        <p class="text-silver text-center max-w-2xl mx-auto mb-12">
+          When the browser has no AV2 decoder, av2.js sits between the player and
+          Media Source Extensions and transcodes each segment to H.264.
+        </p>
+
+        <!-- Pipeline diagram -->
+        <div class="flex flex-col md:flex-row items-center justify-center gap-3 md:gap-6 mb-12" role="img" aria-label="AV2 decoding pipeline: demux fMP4 to OBUs, decode AV2 to YUV, encode YUV to H.264, mux H.264 to fMP4, then MSE playback">
+          <div class="pipeline-step code-block rounded-lg px-4 py-3 text-center">
+            <div class="text-xs text-accent font-mono mb-1">demux</div>
+            <div class="text-sm text-silver">fMP4 &rarr; OBUs</div>
+          </div>
+          <div class="pipeline-step code-block rounded-lg px-4 py-3 text-center">
+            <div class="text-xs text-accent font-mono mb-1">decode</div>
+            <div class="text-sm text-silver">AV2 &rarr; YUV</div>
+          </div>
+          <div class="pipeline-step code-block rounded-lg px-4 py-3 text-center">
+            <div class="text-xs text-accent font-mono mb-1">encode</div>
+            <div class="text-sm text-silver">YUV &rarr; H.264</div>
+          </div>
+          <div class="pipeline-step code-block rounded-lg px-4 py-3 text-center">
+            <div class="text-xs text-accent font-mono mb-1">mux</div>
+            <div class="text-sm text-silver">H.264 &rarr; fMP4</div>
+          </div>
+          <div class="code-block rounded-lg px-4 py-3 text-center border-accent/30">
+            <div class="text-xs text-accent font-mono mb-1">MSE</div>
+            <div class="text-sm text-white font-medium">Playback</div>
+          </div>
+        </div>
+
+        <div class="code-block rounded-xl p-6 max-w-2xl mx-auto">
+          <div class="flex items-center gap-2 mb-4" aria-hidden="true">
+            <div class="w-3 h-3 rounded-full bg-red-500/60"></div>
+            <div class="w-3 h-3 rounded-full bg-yellow-500/60"></div>
+            <div class="w-3 h-3 rounded-full bg-green-500/60"></div>
+            <span class="text-xs text-silver/50 ml-2 font-mono">how it runs</span>
+          </div>
+          <pre class="text-sm font-mono leading-relaxed overflow-x-auto"><code><span class="text-silver/50">// Shaka Player requests AV2 segments, as usual.</span>
+<span class="text-silver/50">// The transmuxer hands H.264 to the SourceBuffer.</span>
+<span class="text-silver/50">// Seeking and ABR switches keep working.</span>
+
+<span class="text-accent">AV2 segment</span>  ──►  <span class="text-silver">Web Worker</span>  ──►  <span class="text-green-400">H.264 to MSE</span>
+               <span class="text-silver/40">demux → decode → encode → mux</span></code></pre>
+        </div>
+
+        <div class="max-w-2xl mx-auto mt-8 px-4 py-3 rounded-lg bg-smoke border border-ash text-sm text-silver">
+          <span class="text-white font-medium">Tradeoff:</span> this is software decoding. The first segment of a stream takes 250 to 670 ms to transcode on an iPhone 16 (encoder choice, transcoder start), and a 1080p stream at 50 fps does not transcode in real time on that phone. Streams are limited to 8-bit 4:2:0.
+        </div>
+      </div>
+    </section>
+
+    <!-- Live player -->
+    <section id="playground" class="px-6 py-20" aria-label="AV2 playback demo">
+      <div class="max-w-5xl mx-auto">
+        <h2 class="text-3xl md:text-4xl font-bold text-white text-center mb-4">See it play</h2>
+        <p class="text-silver text-center max-w-2xl mx-auto mb-8">
+          A real AV2 DASH stream, decoded in WebAssembly and transcoded to H.264 in your browser as it plays.
+        </p>
+
+        <div class="flex justify-center mb-8">
+          <div id="codec-status" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border text-sm font-medium font-mono bg-accent/10 border-accent/25 text-accent-light">
+            <span class="w-2 h-2 rounded-full" style="background:currentColor" aria-hidden="true"></span>
+            <span id="codec-status-text">Detecting browser AV2 support&hellip;</span>
+          </div>
+        </div>
+
+        <div class="code-block rounded-xl p-6 max-w-3xl mx-auto">
+          <video id="player" class="rounded-lg bg-black" style="width:100%;aspect-ratio:12/5" controls muted playsinline aria-label="AV2 video player"></video>
+          <p id="status" class="text-sm text-accent text-center mt-4" style="min-height:1.25rem">Loading&hellip;</p>
+        </div>
+
+        <p class="text-xs text-silver/50 text-center mt-4">
+          Transcoding runs entirely in your browser — no data is uploaded.
+          Excerpt of Tears of Steel, three resolutions, no sound: (CC) Blender Foundation | <a href="https://mango.blender.org" class="text-accent hover:text-accent-light" rel="noopener noreferrer" target="_blank">mango.blender.org</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Why -->
+    <article class="px-6 py-20" aria-label="Why av2.js exists">
+      <div class="max-w-2xl mx-auto">
+        <h2 class="text-3xl md:text-4xl font-bold text-white text-center mb-8">Why you need an AV2 browser fallback</h2>
+
+        <div class="text-silver leading-relaxed space-y-4">
+          <p>
+            AV2 is the successor to AV1 from the Alliance for Open Media. A new codec reaches
+            encoders before it reaches every browser and every device. Until it does, an AV2 stream
+            plays for some of your viewers and fails for the others.
+          </p>
+          <p>
+            The usual fix is double-encoding: serve AV2 to the browsers that decode it, an older codec to the rest.
+            That means maintaining two encoding pipelines, two sets of manifests, and more storage on your CDN.
+          </p>
+          <p>
+            av2.js takes a different approach. <span class="text-white">Keep your single AV2 pipeline.</span>
+            Where the browser has no AV2 decoder, the transcoding happens client-side, in a Web Worker,
+            behind a Shaka Player transmuxer.
+          </p>
+          <p>
+            The decoder is <a href="https://code.videolan.org/videolan/dav2d" class="text-accent hover:text-accent-light" rel="noopener noreferrer" target="_blank">dav2d</a>,
+            compiled to WebAssembly, with hand-written SIMD128 kernels for its hottest loops.
+            Every test stream is checked against the frame hashes of AVM, the reference decoder of the codec.
+          </p>
+          <p>
+            It is the same idea as <a href="https://www.hevcjs.dev" class="text-accent hover:text-accent-light" rel="noopener noreferrer" target="_blank">hevc.js</a>,
+            by the same author, applied to AV2.
+          </p>
+        </div>
+      </div>
+    </article>
+
+    <!-- Plugin -->
+    <section class="px-6 py-20" aria-label="Player plugin">
+      <div class="max-w-5xl mx-auto">
+        <h2 class="text-3xl md:text-4xl font-bold text-white text-center mb-4">AV2 plugin for Shaka Player</h2>
+        <p class="text-silver text-center max-w-2xl mx-auto mb-12">
+          AV2 playback for your player. A few lines of code.
+          <br><span class="text-silver/50">Register it once, before the player loads a stream.</span>
+        </p>
+
+        <div class="code-block rounded-xl p-6 max-w-3xl mx-auto">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-lg bg-accent/15 flex items-center justify-center text-accent font-bold text-sm" aria-hidden="true">DASH</div>
+            <div>
+              <h3 class="text-white font-semibold">Shaka Player</h3>
+              <div class="text-xs text-silver/50">@av2js/shaka-plugin</div>
+            </div>
+          </div>
+          <pre class="text-xs font-mono text-silver leading-relaxed overflow-x-auto"><code><span class="text-accent">import</span> shaka <span class="text-accent">from</span> <span class="text-green-400">'shaka-player'</span>;
+<span class="text-accent">import</span> { registerAv2Transmuxer } <span class="text-accent">from</span> <span class="text-green-400">'@av2js/shaka-plugin'</span>;
+
+registerAv2Transmuxer(shaka, {
+  <span class="text-silver/50">// dist/transcode-worker.js of @av2js/core, served by your application</span>
+  workerUrl: <span class="text-accent">new</span> URL(<span class="text-green-400">'/av2js/dist/transcode-worker.js'</span>, location.href),
+});</code></pre>
+        </div>
+
+        <div class="flex flex-col items-center gap-2 mt-8">
+          <code class="text-sm font-mono text-silver/60 bg-ash/50 px-4 py-2 rounded-lg">npm install @av2js/shaka-plugin @av2js/core shaka-player</code>
+        </div>
+
+        <div class="flex flex-wrap gap-4 justify-center mt-8">
+          <a href="#playground" class="inline-flex items-center gap-2 px-4 py-2 bg-accent/10 text-accent-light text-sm font-medium rounded-lg border border-accent/20 hover:bg-accent/25 transition-colors">
+            Shaka Player demo &rarr;
+          </a>
+          <a href="./docs/shaka-plugin.html" class="inline-flex items-center gap-2 px-4 py-2 bg-smoke text-silver text-sm font-medium rounded-lg border border-ash hover:text-white transition-colors">
+            Shaka Player docs &amp; API reference &rarr;
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- What is verified -->
+    <section class="px-6 py-20" aria-label="Verification details">
+      <div class="max-w-3xl mx-auto">
+        <h2 class="text-3xl md:text-4xl font-bold text-white text-center mb-4">What is verified</h2>
+        <p class="text-silver text-center mb-12">
+          Decoding is judged against <span class="text-white">AVM</span>, the reference decoder — frame hash by frame hash, not by eye.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="flex items-center gap-3 px-4 py-3 rounded-lg bg-smoke">
+            <span class="text-green-400" aria-hidden="true">&#10003;</span>
+            <span class="text-sm text-silver">Same frame hashes as AVM, single- and multi-thread</span>
+          </div>
+          <div class="flex items-center gap-3 px-4 py-3 rounded-lg bg-smoke">
+            <span class="text-green-400" aria-hidden="true">&#10003;</span>
+            <span class="text-sm text-silver">SIMD128 kernels bit-exact against the C code</span>
+          </div>
+          <div class="flex items-center gap-3 px-4 py-3 rounded-lg bg-smoke">
+            <span class="text-green-400" aria-hidden="true">&#10003;</span>
+            <span class="text-sm text-silver">Chrome, Firefox and Safari on a Mac</span>
+          </div>
+          <div class="flex items-center gap-3 px-4 py-3 rounded-lg bg-smoke">
+            <span class="text-green-400" aria-hidden="true">&#10003;</span>
+            <span class="text-sm text-silver">Safari and Chrome on an iPhone 16</span>
+          </div>
+          <div class="flex items-center gap-3 px-4 py-3 rounded-lg bg-smoke">
+            <span class="text-green-400" aria-hidden="true">&#10003;</span>
+            <span class="text-sm text-silver">Seek: transcoder reset, playback to the end</span>
+          </div>
+          <div class="flex items-center gap-3 px-4 py-3 rounded-lg bg-smoke">
+            <span class="text-green-400" aria-hidden="true">&#10003;</span>
+            <span class="text-sm text-silver">Resolution switches across three renditions</span>
+          </div>
+          <div class="flex items-center gap-3 px-4 py-3 rounded-lg bg-smoke">
+            <span class="text-green-400" aria-hidden="true">&#10003;</span>
+            <span class="text-sm text-silver">Cropped streams shown at their display size</span>
+          </div>
+          <div class="flex items-center gap-3 px-4 py-3 rounded-lg bg-smoke">
+            <span class="text-green-400" aria-hidden="true">&#10003;</span>
+            <span class="text-sm text-silver">Unsupported streams refused with a typed error</span>
+          </div>
+        </div>
+
+        <p class="text-center text-sm text-silver/50 mt-6">
+          Not covered yet: 10-bit streams, chroma formats other than 4:2:0, audio and video multiplexed in one representation.
+          Method and raw results are in the <a href="https://github.com/lid-labs/av2.js/tree/main/docs" class="text-accent hover:text-accent-light" rel="noopener noreferrer" target="_blank">repository</a>.
+        </p>
+      </div>
+    </section>
+    <!-- Star -->
+    <section class="px-6 py-20 text-center" aria-label="Support the project">
+      <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Does av2.js play your video?</h2>
+      <p class="text-silver mb-8">A star on GitHub helps other developers find it.</p>
+      <a href="https://github.com/lid-labs/av2.js" target="_blank" rel="noopener noreferrer" class="btn-star btn-star-lg">
+        <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+        Star on GitHub
+      </a>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="px-6 py-12 border-t border-ash">
+    <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="text-silver/50 text-sm">
+        <a href="https://github.com/lid-labs/av2.js/blob/main/LICENSE" class="text-silver hover:text-white" rel="noopener noreferrer" target="_blank">MIT License</a> &middot;
+        <a href="https://github.com/lid-labs/av2.js" class="text-silver hover:text-white" rel="noopener noreferrer" target="_blank">GitHub</a> &middot;
+        <a href="https://www.hevcjs.dev" class="text-silver hover:text-white" rel="noopener noreferrer" target="_blank">hevc.js</a>
+      </div>
+      <div class="text-silver/50 text-sm">
+        <a href="legal.html" class="text-silver hover:text-white">Mentions légales</a> &middot; &copy; Lion informatique et Développement (LID) &middot; Built by <a href="https://www.developpement.ai" class="text-accent hover:text-accent-light" rel="noopener noreferrer" target="_blank">developpement.ai</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="home.mjs"></script>
+  <!-- crossorigin: under COEP the script must come with CORS (its compressed responses carry no
+       Cross-Origin-Resource-Policy header, measured on 28/12/2026) -->
+  <script data-goatcounter="https://av2js.goatcounter.com/count" async src="https://gc.zgo.at/count.js" crossorigin="anonymous"></script>
+</body>
+</html>

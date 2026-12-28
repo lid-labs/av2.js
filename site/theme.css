@@ -1,0 +1,12 @@
+/* Colours of av2.js. This file is the only stylesheet that differs from hevcjs.dev: the pages,
+   tailwind.css and site.css read every colour of the brand from these variables. */
+:root {
+  --grad: linear-gradient(102deg, #06206b 0%, #0b5bd3 34%, #0891b2 66%, #10b981 100%);
+  --accent: #38bdf8;
+  --accent-rgb: 56, 189, 248;
+  --accent-light: #7dd3fc;
+  --accent-text: linear-gradient(135deg, #38bdf8 0%, #22d3ee 50%, #34d399 100%);
+  /* Text of the white star button, and the shadows cast on the gradient */
+  --star-ink: #06122e;
+  --hero-shadow-rgb: 0, 15, 50;
+}

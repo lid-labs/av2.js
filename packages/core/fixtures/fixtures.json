@@ -1,0 +1,318 @@
+{
+  "crop_1920x1088_to_1080.mp4": {
+    "codedWidth": 1920,
+    "codedHeight": 1088,
+    "width": 1920,
+    "height": 1080,
+    "bitDepth": 8,
+    "chroma": "420",
+    "frames": 4,
+    "avmdec": "af5cdea7",
+    "avm": "f99503b6fa8041aa1fefe374bd11169e9e0910a0"
+  },
+  "crop_144x112_to_128x96.mp4": {
+    "codedWidth": 144,
+    "codedHeight": 112,
+    "width": 128,
+    "height": 96,
+    "bitDepth": 8,
+    "chroma": "420",
+    "frames": 4,
+    "avmdec": "0ec6207d",
+    "avm": "f99503b6fa8041aa1fefe374bd11169e9e0910a0"
+  },
+  "bitdepth10_64x64.mp4": {
+    "codedWidth": 64,
+    "codedHeight": 64,
+    "width": 64,
+    "height": 64,
+    "bitDepth": 10,
+    "chroma": "420",
+    "frames": 4,
+    "avmdec": "0071511b",
+    "avm": "f99503b6fa8041aa1fefe374bd11169e9e0910a0"
+  },
+  "yuv444_64x64.mp4": {
+    "codedWidth": 64,
+    "codedHeight": 64,
+    "width": 64,
+    "height": 64,
+    "bitDepth": 8,
+    "chroma": "444",
+    "frames": 4,
+    "avmdec": "6c610109",
+    "avm": "f99503b6fa8041aa1fefe374bd11169e9e0910a0"
+  },
+  "odd_65x49.mp4": {
+    "codedWidth": 65,
+    "codedHeight": 49,
+    "width": 65,
+    "height": 49,
+    "bitDepth": 8,
+    "chroma": "420",
+    "frames": 4,
+    "avmdec": "728e208d",
+    "avm": "f99503b6fa8041aa1fefe374bd11169e9e0910a0"
+  },
+  "colour_bt601_limited.mp4": {
+    "codedWidth": 384,
+    "codedHeight": 256,
+    "width": 384,
+    "height": 256,
+    "bitDepth": 8,
+    "chroma": "420",
+    "frames": 4,
+    "avmdec": "b4d39dc5",
+    "avm": "f99503b6fa8041aa1fefe374bd11169e9e0910a0",
+    "colour": {
+      "primaries": 6,
+      "transfer": 6,
+      "matrix": 6,
+      "fullRange": false
+    },
+    "patches": {
+      "size": 128,
+      "columns": 3,
+      "rgb": [
+        [
+          200,
+          50,
+          50
+        ],
+        [
+          50,
+          200,
+          50
+        ],
+        [
+          50,
+          50,
+          200
+        ],
+        [
+          40,
+          40,
+          40
+        ],
+        [
+          200,
+          200,
+          200
+        ],
+        [
+          220,
+          220,
+          40
+        ]
+      ],
+      "ycbcr": [
+        [
+          97,
+          106,
+          194
+        ],
+        [
+          135,
+          84,
+          73
+        ],
+        [
+          74,
+          194,
+          117
+        ],
+        [
+          50,
+          128,
+          128
+        ],
+        [
+          188,
+          128,
+          128
+        ],
+        [
+          187,
+          49,
+          141
+        ]
+      ]
+    },
+    "contentInterpretationObu": "06602000c0c0c4",
+    "reference": "colour_bt601_limited.h264.mp4"
+  },
+  "colour_bt709_full.mp4": {
+    "codedWidth": 384,
+    "codedHeight": 256,
+    "width": 384,
+    "height": 256,
+    "bitDepth": 8,
+    "chroma": "420",
+    "frames": 4,
+    "avmdec": "6a4e9dc5",
+    "avm": "f99503b6fa8041aa1fefe374bd11169e9e0910a0",
+    "colour": {
+      "primaries": 1,
+      "transfer": 1,
+      "matrix": 1,
+      "fullRange": true
+    },
+    "patches": {
+      "size": 128,
+      "columns": 3,
+      "rgb": [
+        [
+          200,
+          50,
+          50
+        ],
+        [
+          50,
+          200,
+          50
+        ],
+        [
+          50,
+          50,
+          200
+        ],
+        [
+          40,
+          40,
+          40
+        ],
+        [
+          200,
+          200,
+          200
+        ],
+        [
+          220,
+          220,
+          40
+        ]
+      ],
+      "ycbcr": [
+        [
+          82,
+          111,
+          203
+        ],
+        [
+          157,
+          70,
+          60
+        ],
+        [
+          61,
+          203,
+          121
+        ],
+        [
+          40,
+          128,
+          128
+        ],
+        [
+          200,
+          128,
+          128
+        ],
+        [
+          207,
+          38,
+          136
+        ]
+      ]
+    },
+    "contentInterpretationObu": "03602034",
+    "reference": "colour_bt709_full.h264.mp4"
+  },
+  "colour_bt2020_limited.mp4": {
+    "codedWidth": 384,
+    "codedHeight": 256,
+    "width": 384,
+    "height": 256,
+    "bitDepth": 8,
+    "chroma": "420",
+    "frames": 4,
+    "avmdec": "ff689dc5",
+    "avm": "f99503b6fa8041aa1fefe374bd11169e9e0910a0",
+    "colour": {
+      "primaries": 9,
+      "transfer": 14,
+      "matrix": 9,
+      "fullRange": false
+    },
+    "patches": {
+      "size": 128,
+      "columns": 3,
+      "rgb": [
+        [
+          160,
+          100,
+          100
+        ],
+        [
+          120,
+          160,
+          120
+        ],
+        [
+          100,
+          100,
+          160
+        ],
+        [
+          40,
+          40,
+          40
+        ],
+        [
+          200,
+          200,
+          200
+        ],
+        [
+          180,
+          180,
+          100
+        ]
+      ],
+      "ycbcr": [
+        [
+          115,
+          121,
+          154
+        ],
+        [
+          142,
+          115,
+          112
+        ],
+        [
+          105,
+          154,
+          126
+        ],
+        [
+          50,
+          128,
+          128
+        ],
+        [
+          188,
+          128,
+          128
+        ],
+        [
+          167,
+          93,
+          131
+        ]
+      ]
+    },
+    "contentInterpretationObu": "0660200121c124",
+    "reference": "colour_bt2020_limited.h264.mp4"
+  }
+}

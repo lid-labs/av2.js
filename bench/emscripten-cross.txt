@@ -1,0 +1,13 @@
+# Fichier croisé meson pour emscripten (wasm32). Les drapeaux SIMD / threads sont passés
+# par c_args / c_link_args selon la variante (voir scripts/build_dav2d_wasm.sh).
+[binaries]
+c = 'emcc'
+cpp = 'em++'
+ar = 'emar'
+strip = 'emstrip'
+
+[host_machine]
+system = 'emscripten'
+cpu_family = 'wasm32'
+cpu = 'wasm32'
+endian = 'little'

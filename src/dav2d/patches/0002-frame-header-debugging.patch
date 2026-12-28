@@ -1,0 +1,761 @@
+From fe0b63998da58a3006feefed8e67582e6361e283 Mon Sep 17 00:00:00 2001
+From: "Ronald S. Bultje" <rsbultje@gmail.com>
+Date: Fri, 23 Jan 2026 09:07:44 -0500
+Subject: [PATCH 2/5] Frame header debugging.
+
+---
+ av2/decoder/decodeframe.c | 234 +++++++++++++++++++++++++++++++++++++-
+ av2/decoder/obu_ci.c      |  51 ++++++++-
+ av2/decoder/obu_fgm.c     |  48 +++++++-
+ av2/decoder/obu_qm.c      |   7 ++
+ avm/debug.h               |   2 +
+ 5 files changed, 335 insertions(+), 7 deletions(-)
+
+diff --git a/av2/decoder/decodeframe.c b/av2/decoder/decodeframe.c
+index 50ed4cd08..a9319a73b 100644
+--- a/av2/decoder/decodeframe.c
++++ b/av2/decoder/decodeframe.c
+@@ -3609,6 +3609,11 @@ static AVM_INLINE void setup_qm_params(AV2Decoder *pbi,
+       quant_params->qm_v[i] = 0;
+     }
+   }
++#if DEBUG_FRAME_HDR
++  printf("HDR: post-qm[%d]: off=%u\n",
++         quant_params->using_qmatrix,
++         rb->bit_offset);
++#endif
+ }
+ // Build y/uv dequant values based on segmentation.
+ static AVM_INLINE void setup_segmentation_dequant(AV2Decoder *const pbi,
+@@ -4021,6 +4026,10 @@ static AVM_INLINE void setup_frame_size(AV2_COMMON *cm,
+   realloc_bru_info(cm);
+   av2_validate_frame_level_conformance(&cm->seq_params, width, height,
+                                        &cm->error);
++#if DEBUG_FRAME_HDR
++  printf("HDR: post-framesize[%dx%d]: off=%u\n",
++         cm->width, cm->height, rb->bit_offset);
++#endif
+ }
+ 
+ static AVM_INLINE void setup_seq_sb_size(SequenceHeader *seq_params,
+@@ -4122,6 +4131,10 @@ static AVM_INLINE void setup_frame_size_with_refs(
+   realloc_bru_info(cm);
+   av2_validate_frame_level_conformance(&cm->seq_params, width, height,
+                                        &cm->error);
++#if DEBUG_FRAME_HDR
++  printf("HDR: post-framesize[%dx%d]: off=%u\n",
++         cm->width, cm->height, rb->bit_offset);
++#endif
+ }
+ 
+ // Reconstructs the tile information
+@@ -4264,6 +4277,7 @@ static AVM_INLINE void read_tile_info(AV2Decoder *const pbi,
+     }
+   }
+   pbi->context_update_tile_id = 0;
++  pbi->tile_size_bytes = 0;
+   if (cm->tiles.rows * cm->tiles.cols > 1 &&
+       cm->features.tip_frame_mode != TIP_FRAME_AS_OUTPUT) {
+     if (!cm->seq_params.enable_avg_cdf || !cm->seq_params.avg_cdf_type) {
+@@ -4278,6 +4292,11 @@ static AVM_INLINE void read_tile_info(AV2Decoder *const pbi,
+     // tile size magnitude
+     pbi->tile_size_bytes = avm_rb_read_literal(rb, 2) + 1;
+   }
++#if DEBUG_FRAME_HDR
++  printf("HDR: post-tiling[%dx%dtiles,%dbytes]: off=%u\n",
++         pbi->common.tiles.cols, pbi->common.tiles.rows, pbi->tile_size_bytes,
++         rb->bit_offset);
++#endif
+ }
+ 
+ static size_t mem_get_varsize(const uint8_t *src, int sz) {
+@@ -5859,6 +5878,11 @@ static void setup_film_grain(AV2Decoder *pbi, struct avm_read_bit_buffer *rb) {
+       }
+       copy_fgm_from_list(cm, pars, &pbi->fgm_list[cm->fgm_id]);
+     }
++#if DEBUG_FRAME_HDR
++    printf("HDR: post-filmgrain[%d]: off=%u\n",
++           cm->film_grain_params.apply_grain,
++           rb->bit_offset);
++#endif
+   }
+   cm->cur_frame->film_grain_params = cm->film_grain_params;
+ }
+@@ -6578,6 +6602,11 @@ static AVM_INLINE void read_multi_frame_header_seg_info(
+     mfh_param->mfh_seg_params.enable_ext_seg = mfh_param->mfh_ext_seg_flag;
+     read_seg_syntax_info(&mfh_param->mfh_seg_params, rb);
+   }
++#if DEBUG_MULTI_FRAME_HDR
++  printf("MULTIFRAMEHDR: post-segmentation[%d,ext:%d,allow_change:%d]: off=%d\n",
++         mfh_param->mfh_seg_info_present_flag, mfh_param->mfh_ext_seg_flag,
++         mfh_param->mfh_seg_params.allow_seg_info_change, rb->bit_offset);
++#endif
+ }
+ 
+ uint32_t av2_read_multi_frame_header(AV2_COMMON *cm,
+@@ -6597,6 +6626,10 @@ uint32_t av2_read_multi_frame_header(AV2_COMMON *cm,
+ 
+   MultiFrameHeader *mfh_param = &cm->mfh_params[cur_mfh_id];
+   mfh_param->mfh_seq_header_id = (int)mfh_seq_header_id;
++#if DEBUG_MULTI_FRAME_HDR
++  printf("MULTIFRAMEHDR: post-ids[s:%d,f:%d]: off=%d\n",
++         mfh_param->mfh_seq_header_id, cur_mfh_id, rb->bit_offset);
++#endif
+   mfh_param->mfh_mlayer_id = cm->mlayer_id;
+   mfh_param->mfh_tlayer_id = cm->tlayer_id;
+   mfh_param->mfh_frame_width = cm->seq_params.max_frame_width;
+@@ -6611,6 +6644,13 @@ uint32_t av2_read_multi_frame_header(AV2_COMMON *cm,
+                         &mfh_param->mfh_frame_width,
+                         &mfh_param->mfh_frame_height);
+   }
++#if DEBUG_MULTI_FRAME_HDR
++  printf("MULTIFRAMEHDR: post-size[%d,w:%d,h:%d]: off=%d\n",
++         mfh_param->mfh_frame_size_present_flag,
++         mfh_param->mfh_frame_size_present_flag ? mfh_param->mfh_frame_width : 0,
++         mfh_param->mfh_frame_size_present_flag ? mfh_param->mfh_frame_height : 0,
++         rb->bit_offset);
++#endif
+   mfh_param->mfh_deblocking_filter_update_flag = avm_rb_read_bit(rb);
+   if (mfh_param->mfh_deblocking_filter_update_flag) {
+     for (int i = 0; i < 4; i++) {
+@@ -6621,6 +6661,14 @@ uint32_t av2_read_multi_frame_header(AV2_COMMON *cm,
+       mfh_param->mfh_apply_deblocking_filter[i] = 0;
+     }
+   }
++#if DEBUG_MULTI_FRAME_HDR
++  printf("MULTIFRAMEHDR: post-deblock[%d,y:%d|%d,u:%d,v:%d]: off=%d\n",
++         mfh_param->mfh_deblocking_filter_update_flag,
++         mfh_param->mfh_apply_deblocking_filter[0],
++         mfh_param->mfh_apply_deblocking_filter[1],
++         mfh_param->mfh_apply_deblocking_filter[2],
++         mfh_param->mfh_apply_deblocking_filter[3], rb->bit_offset);
++#endif
+ 
+   read_multi_frame_header_seg_info(mfh_param, rb);
+ 
+@@ -6634,7 +6682,11 @@ static void read_global_motion_params(WarpedMotionParams *params,
+ 
+                                       const struct scale_factors *sf,
+ 
+-                                      MvSubpelPrecision precision) {
++                                      MvSubpelPrecision precision
++#if DEBUG_FRAME_HDR
++                                     , const int idx
++#endif
++                                     ) {
+   const int precision_loss = get_gm_precision_loss(precision);
+   (void)precision_loss;
+   TransformationType type = avm_rb_read_bit(rb);
+@@ -6693,6 +6745,14 @@ static void read_global_motion_params(WarpedMotionParams *params,
+                        trans_dec_factor;
+   }
+ 
++    if (params->wmtype > IDENTITY) {
++#if DEBUG_FRAME_HDR
++      printf("HDR: post-gmv[%d]matrix[%d,%d|%d,%d,%d,%d,t=%d]: off=%u\n", idx,
++             params->wmmat[0], params->wmmat[1], params->wmmat[2],
++             params->wmmat[3], params->wmmat[4], params->wmmat[5],
++             type, rb->bit_offset);
++#endif
++    }
+   if (params->wmtype <= AFFINE) {
+     av2_reduce_warp_model(params);
+     av2_get_shear_params(params
+@@ -6782,7 +6842,11 @@ static AVM_INLINE void read_global_motion(AV2_COMMON *cm,
+ 
+                               get_ref_scale_factors_const(cm, frame),
+ 
+-                              cm->features.fr_mv_precision);
++                              cm->features.fr_mv_precision
++#if DEBUG_FRAME_HDR
++                              , frame
++#endif
++                              );
+ 
+     // TODO(sarahparker, debargha): The logic in the commented out code below
+     // does not work currently and causes mismatches when resize is on. Fix it
+@@ -7044,6 +7108,14 @@ static INLINE void read_intrabc_params(AV2_COMMON *const cm,
+     }
+     read_frame_max_bvp_drl_bits(cm, rb);
+   }
++#if DEBUG_FRAME_HDR
++  printf("HDR: post-ibc[intrabc:%d,global:%d,local:%d,drlbits:%d]: off=%u\n",
++         features->allow_intrabc,
++         features->allow_intrabc ? features->allow_global_intrabc : 0,
++         features->allow_intrabc ? features->allow_local_intrabc : 0,
++         features->allow_intrabc ? features->max_bvp_drl_bits : 0,
++         rb->bit_offset);
++#endif
+ }
+ static INLINE void read_screen_content_params(AV2_COMMON *const cm,
+                                               struct avm_read_bit_buffer *rb) {
+@@ -7066,6 +7138,12 @@ static INLINE void read_screen_content_params(AV2_COMMON *const cm,
+   } else {
+     features->cur_frame_force_integer_mv = 0;
+   }
++#if DEBUG_FRAME_HDR
++  printf("HDR: post-screencontent[sctools:%d,forceintmv:%d]: off=%u\n",
++         features->allow_screen_content_tools,
++         features->cur_frame_force_integer_mv,
++         rb->bit_offset);
++#endif
+ }
+ 
+ static void set_primary_ref_frame_and_ctx(AV2Decoder *pbi) {
+@@ -7425,6 +7503,10 @@ static int read_show_existing_frame(AV2Decoder *pbi, bool is_regular_obu,
+   // assign_frame_buffer_p()!
+   assert(IMPLIES(cm->derive_sef_order_hint,
+                  !cm->cur_frame->raw_frame_buffer.data));
++#if DEBUG_FRAME_HDR
++  printf("HDR: post-existing_frame_idx[%d,poc=%d]: off=%u\n",
++         existing_frame_idx, current_frame->order_hint, rb->bit_offset);
++#endif
+ 
+   FrameHash raw_frame_hash = cm->cur_frame->raw_frame_hash;
+   FrameHash grain_frame_hash = cm->cur_frame->grain_frame_hash;
+@@ -8181,6 +8263,11 @@ static int read_uncompressed_header(AV2Decoder *pbi, OBU_TYPE obu_type,
+ 
+   int seq_header_id_for_frame_header = setup_sequence_header_id(cm, rb);
+   assert(seq_header_id_for_frame_header >= 0);
++#if DEBUG_FRAME_HDR
++  printf("HDR: post-ids[f:%d,s:%d]: off=%u\n",
++         cm->cur_mfh_id, cm->mfh_params[cm->cur_mfh_id].mfh_seq_header_id,
++         rb->bit_offset);
++#endif
+ 
+   handle_sequence_header(pbi, obu_type, obu_xlayer_id,
+                          seq_header_id_for_frame_header);
+@@ -8365,6 +8452,11 @@ static int read_uncompressed_header(AV2Decoder *pbi, OBU_TYPE obu_type,
+     cm->cur_frame->immediate_output_picture = cm->immediate_output_picture;
+     cm->cur_frame->implicit_output_picture = cm->implicit_output_picture;
+     cm->cur_frame->frame_output_done = 0;
++#if DEBUG_FRAME_HDR
++    printf("HDR: post-frametype_bits[type:%d,ltrid:%d,show:%d|%d]: off=%u\n",
++           current_frame->frame_type, current_frame->long_term_id,
++           cm->immediate_output_picture, cm->implicit_output_picture, rb->bit_offset);
++#endif
+   }
+   av2_set_frame_sb_size(cm, cm->seq_params.sb_size);
+ 
+@@ -8512,6 +8604,12 @@ static int read_uncompressed_header(AV2Decoder *pbi, OBU_TYPE obu_type,
+         }
+       }
+     }
++#if DEBUG_FRAME_HDR
++    printf("HDR: post-frame_size_override_flag[%d,poc:%d,p_ref:%d|%d]: off=%u\n",
++           frame_size_override_flag, current_frame->order_hint,
++           pbi->signal_primary_ref_frame, features->primary_ref_frame,
++           rb->bit_offset);
++#endif
+   }
+ 
+   if (obu_type == OBU_CLOSED_LOOP_KEY || obu_type == OBU_OPEN_LOOP_KEY) {
+@@ -8636,6 +8734,10 @@ static int read_uncompressed_header(AV2Decoder *pbi, OBU_TYPE obu_type,
+       }
+     }
+   }
++#if DEBUG_FRAME_HDR
++  printf("HDR: post-refresh_frame_flags[%x]: off=%u\n",
++         current_frame->refresh_frame_flags, rb->bit_offset);
++#endif
+ 
+   if (cm->immediate_output_picture == 0 &&
+       current_frame->refresh_frame_flags == 0) {
+@@ -8815,6 +8917,12 @@ static int read_uncompressed_header(AV2Decoder *pbi, OBU_TYPE obu_type,
+           cm->remapped_ref_idx[i] = ref;
+         }
+       }
++#if DEBUG_FRAME_HDR
++      printf("HDR: post-refs[explicit:%d,refs:", explicit_ref_frame_map);
++      for (int i = 0; i < cm->ref_frames_info.num_total_refs; i++)
++        printf(i ? ",%d" : "%d", cm->remapped_ref_idx[i]);
++      printf("]: off=%u\n", rb->bit_offset);
++#endif
+       if (!frame_is_sframe(cm) && frame_size_override_flag &&
+           !cm->bridge_frame_info.is_bridge_frame) {
+         setup_frame_size_with_refs(cm, explicit_ref_frame_map, rb);
+@@ -8826,6 +8934,12 @@ static int read_uncompressed_header(AV2Decoder *pbi, OBU_TYPE obu_type,
+       if (!explicit_ref_frame_map) {
+         av2_get_ref_frames(cm, current_frame->display_order_hint, 1, 0,
+                            cm->ref_frame_map_pairs);
++#if DEBUG_FRAME_HDR
++        printf("HDR: post-refs2[refs:");
++        for (int i = 0; i < cm->ref_frames_info.num_total_refs; i++)
++          printf(i ? ",%d" : "%d", cm->remapped_ref_idx[i]);
++        printf("]: off=%u\n", rb->bit_offset);
++#endif
+ 
+         // Note: The following if block implements bitstream constraint checks
+         // for consistent reference frame mapping when (embedded or temporal)
+@@ -9078,6 +9192,11 @@ static int read_uncompressed_header(AV2Decoder *pbi, OBU_TYPE obu_type,
+         cm->tmvp_sample_step = 1;
+         cm->tmvp_sample_stepl2 = 0;
+       }
++#if DEBUG_FRAME_HDR
++      printf("HDR: post-refmvbits[%d,step:%d]: off=%u\n",
++             features->allow_ref_frame_mvs, cm->tmvp_sample_step,
++             rb->bit_offset);
++#endif
+ 
+       cm->tip_global_motion.as_int = 0;
+       cm->tip_interp_filter = MULTITAP_SHARP;
+@@ -9136,6 +9255,16 @@ static int read_uncompressed_header(AV2Decoder *pbi, OBU_TYPE obu_type,
+             !cm->bridge_frame_info.is_bridge_frame)
+           read_frame_opfl_refine_type(cm, rb);
+       }
++#if DEBUG_FRAME_HDR
++      printf("HDR: post-refinemv-tip[opfl/refine:%d,tip:%d,holefill:%d,glbwt:%d,"
++             "gmv:y=%d,x=%d,interpfilt:%d]: off=%u\n",
++             cm->features.opfl_refine_type,
++             features->tip_frame_mode,
++             features->tip_frame_mode ? features->allow_tip_hole_fill : 0,
++             cm->tip_global_wtd_index,
++             cm->tip_global_motion.as_mv.row, cm->tip_global_motion.as_mv.col,
++             cm->tip_interp_filter, rb->bit_offset);
++#endif
+ 
+       if (features->tip_frame_mode != TIP_FRAME_AS_OUTPUT &&
+           !cm->bridge_frame_info.is_bridge_frame &&
+@@ -9181,6 +9310,12 @@ static int read_uncompressed_header(AV2Decoder *pbi, OBU_TYPE obu_type,
+           features->enabled_motion_modes =
+               cm->seq_params.seq_enabled_motion_modes;
+         }
++#if DEBUG_FRAME_HDR
++        printf("HDR: post-frametype-specific-bits[drlbits:%d,mvprec:%d,flt:%d,mm:%x]: off=%u\n",
++               features->max_drl_bits, features->fr_mv_precision - 3,
++               features->interp_filter, features->enabled_motion_modes,
++               rb->bit_offset);
++#endif
+       }
+     }
+ 
+@@ -9358,6 +9493,10 @@ static int read_uncompressed_header(AV2Decoder *pbi, OBU_TYPE obu_type,
+     } else {
+       features->disable_cdf_update = 1;
+     }
++#if DEBUG_FRAME_HDR
++    printf("HDR: post-disable_cdf_update[%d]: off=%u\n",
++           features->disable_cdf_update, rb->bit_offset);
++#endif
+ 
+     read_tile_info(pbi, rb);
+     if (!av2_is_min_tile_width_satisfied(cm)) {
+@@ -9370,6 +9509,16 @@ static int read_uncompressed_header(AV2Decoder *pbi, OBU_TYPE obu_type,
+     cm->cur_frame->base_qindex = quant_params->base_qindex;
+     cm->cur_frame->u_ac_delta_q = quant_params->u_ac_delta_q;
+     cm->cur_frame->v_ac_delta_q = quant_params->v_ac_delta_q;
++#if DEBUG_FRAME_HDR
++    printf("HDR: post-quant[yac:%d,deltas=ydc:%d,uac:%d/dc:%d,vac:%d/dc:%d]: off=%u\n",
++           quant_params->base_qindex,
++           quant_params->y_dc_delta_q,
++           quant_params->u_ac_delta_q,
++           quant_params->u_dc_delta_q,
++           quant_params->v_ac_delta_q,
++           quant_params->v_dc_delta_q,
++           rb->bit_offset);
++#endif
+ 
+     set_primary_ref_frame_and_ctx(pbi);
+ 
+@@ -9387,6 +9536,11 @@ static int read_uncompressed_header(AV2Decoder *pbi, OBU_TYPE obu_type,
+     }
+ 
+     setup_segmentation(cm, rb);
++#if DEBUG_FRAME_HDR
++    printf("HDR: post-segmentation[%d]: off=%u\n",
++           cm->seg.enabled,
++           rb->bit_offset);
++#endif
+ 
+     setup_qm_params(pbi, quant_params, cm->seg.enabled, av2_num_planes(cm), rb);
+     cm->delta_q_info.delta_q_res = 1;
+@@ -9396,6 +9550,11 @@ static int read_uncompressed_header(AV2Decoder *pbi, OBU_TYPE obu_type,
+       xd->current_base_qindex = quant_params->base_qindex;
+       cm->delta_q_info.delta_q_res = 1 << avm_rb_read_literal(rb, 2);
+     }
++#if DEBUG_FRAME_HDR
++    printf("HDR: post-delta_q[%d]: off=%u\n",
++           cm->delta_q_info.delta_q_present_flag,
++           rb->bit_offset);
++#endif
+ 
+     xd->cur_frame_force_integer_mv = features->cur_frame_force_integer_mv;
+     features->has_lossless_segment = 0;
+@@ -9456,6 +9615,11 @@ static int read_uncompressed_header(AV2Decoder *pbi, OBU_TYPE obu_type,
+       features->allow_parity_hiding = false;
+     else
+       features->allow_parity_hiding = avm_rb_read_bit(rb);
++#if DEBUG_FRAME_HDR
++    printf("HDR: post-tcq_parity[tcq:%d,par:%d]: off=%u\n",
++           features->tcq_mode, features->allow_parity_hiding,
++           rb->bit_offset);
++#endif
+ 
+     setup_segmentation_dequant(pbi, xd);
+ 
+@@ -9496,29 +9660,77 @@ static int read_uncompressed_header(AV2Decoder *pbi, OBU_TYPE obu_type,
+       cm->cur_frame->base_qindex = cm->quant_params.base_qindex;
+       cm->cur_frame->u_ac_delta_q = cm->quant_params.u_ac_delta_q;
+       cm->cur_frame->v_ac_delta_q = cm->quant_params.v_ac_delta_q;
++#if DEBUG_FRAME_HDR
++      printf("HDR: post-tip_quant[yac:%d,deltas=uac:%d,vac:%d]: off=%u\n",
++             cm->quant_params.base_qindex,
++             cm->quant_params.u_ac_delta_q,
++             cm->quant_params.v_ac_delta_q,
++             rb->bit_offset);
++#endif
+     }
+     features->disable_cdf_update = 1;
+     features->coded_lossless = 0;
+     features->all_lossless = 0;
+   }
+   setup_loopfilter(cm, rb);
++#if DEBUG_FRAME_HDR
++  if (features->tip_frame_mode != TIP_FRAME_AS_OUTPUT)
++    printf("HDR: post-deblock[lfsubpu:%d,y:%d|%d,u:%d,v:%d,"
++           "dqy:%d|%d,dqu:%d,dqv:%d]: off=%u\n",
++           cm->features.allow_lf_sub_pu,
++           cm->lf.apply_deblocking_filter[0], cm->lf.apply_deblocking_filter[1],
++           cm->lf.apply_deblocking_filter_u, cm->lf.apply_deblocking_filter_v,
++           cm->lf.delta_q_luma[0], cm->lf.delta_q_luma[1],
++           cm->lf.delta_q_u, cm->lf.delta_q_v, rb->bit_offset);
++  else
++    printf("HDR: post-tip_deblock[lfsubpu:%d,apply:%d]: off=%u\n",
++           cm->features.allow_lf_sub_pu,
++           cm->features.allow_lf_sub_pu && cm->lf.apply_deblocking_filter_tip,
++           rb->bit_offset);
++#endif
+ 
+   if (!features->coded_lossless && seq_params->enable_gdf) {
+     setup_gdf(cm, rb);
++#if DEBUG_FRAME_HDR
++    if (features->tip_frame_mode != TIP_FRAME_AS_OUTPUT)
++      printf("HDR: post-gdf[%d]: off=%u\n",
++             cm->gdf_info.gdf_mode,
++             rb->bit_offset);
++#endif
+   } else {
+     cm->gdf_info.gdf_mode = 0;
+   }
+   if (!features->coded_lossless && seq_params->enable_cdef) {
+     setup_cdef(cm, rb);
++#if DEBUG_FRAME_HDR
++    if (features->tip_frame_mode != TIP_FRAME_AS_OUTPUT)
++      printf("HDR: post-cdef[%d]: off=%u\n",
++             cm->cdef_info.cdef_frame_enable,
++             rb->bit_offset);
++#endif
+   }
+   if (!features->all_lossless && seq_params->enable_restoration) {
+     decode_restoration_mode(cm, rb);
++#if DEBUG_FRAME_HDR
++    if (features->tip_frame_mode != TIP_FRAME_AS_OUTPUT)
++      printf("HDR: post-restoration[y:%d,u:%d,v:%d]: off=%u\n",
++             cm->rst_info[0].frame_restoration_type,
++             cm->rst_info[1].frame_restoration_type,
++             cm->rst_info[2].frame_restoration_type,
++             rb->bit_offset);
++#endif
+   }
+   for (int plane = 0; plane < CCSO_NUM_COMPONENTS; plane++) {
+     cm->ccso_info.ccso_enable[plane] = false;
+   }
+   if (!features->coded_lossless && seq_params->enable_ccso) {
+     setup_ccso(cm, rb);
++#if DEBUG_FRAME_HDR
++    if (features->tip_frame_mode != TIP_FRAME_AS_OUTPUT)
++      printf("HDR: post-ccso[%d]: off=%u\n",
++             cm->ccso_info.ccso_frame_flag,
++             rb->bit_offset);
++#endif
+   }
+   if (features->tip_frame_mode == TIP_FRAME_AS_OUTPUT) {
+     if (cm->seq_params.enable_lf_sub_pu && cm->features.allow_lf_sub_pu &&
+@@ -9555,6 +9767,16 @@ static int read_uncompressed_header(AV2Decoder *pbi, OBU_TYPE obu_type,
+   features->enable_imp_msk_bld = seq_params->enable_imp_msk_bld;
+ 
+   features->reduced_tx_set_used = avm_rb_read_literal(rb, 2);
++#if DEBUG_FRAME_HDR
++  printf("HDR: post-modebits[tx:%d,refmode:%d,skipmode:%d,bawp:%d,warp:%d,redtxset:%d]: off=%u\n",
++         features->tx_mode,
++         current_frame->reference_mode >> 1,
++         current_frame->skip_mode_info.skip_mode_flag,
++         features->enable_bawp && !frame_is_sframe(cm),
++         features->allow_warpmv_mode,
++         features->reduced_tx_set_used,
++         rb->bit_offset);
++#endif
+ 
+   if (features->allow_ref_frame_mvs && !frame_might_allow_ref_frame_mvs(cm)) {
+     avm_internal_error(&cm->error, AVM_CODEC_CORRUPT_FRAME,
+@@ -9566,7 +9788,13 @@ static int read_uncompressed_header(AV2Decoder *pbi, OBU_TYPE obu_type,
+                        "Frame wrongly requests TIP mode");
+   }
+ 
+-  if (!frame_is_intra_only(cm)) read_global_motion(cm, rb);
++  if (!frame_is_intra_only(cm)) {
++    read_global_motion(cm, rb);
++#if DEBUG_FRAME_HDR
++    printf("HDR: post-gmv: off=%u\n",
++           rb->bit_offset);
++#endif
++  }
+   setup_film_grain(pbi, rb);
+   features->enable_ext_seg = seq_params->enable_ext_seg;
+   return 0;
+diff --git a/av2/decoder/obu_ci.c b/av2/decoder/obu_ci.c
+index 6305ce79e..9bbb2162d 100644
+--- a/av2/decoder/obu_ci.c
++++ b/av2/decoder/obu_ci.c
+@@ -25,6 +25,8 @@
+ #include "av2/decoder/obu.h"
+ #include "av2/common/av2_common_int.h"
+ 
++#define DEBUG_CI_HDR 0
++
+ static int av2_set_sar_info(ContentInterpretation *ci_params) {
+   int supported_sample_aspect_ratio = 1;
+   switch (ci_params->sar_info.sar_aspect_ratio_idc) {
+@@ -159,8 +161,27 @@ uint32_t av2_read_content_interpretation_obu(struct AV2Decoder *pbi,
+   ci_temp.ci_timing_info_present_flag = avm_rb_read_bit(rb);
+   (void)avm_rb_read_literal(rb, 2);  // ci_reserved_2bit
+ 
++#if DEBUG_CI_HDR
++  printf("CI: post-flags[scan=%d,colordesc=%d,chrsamplepos=%d,"
++         "aspectratio=%d,timinginfo=%d]: off=%u\n",
++         ci_temp.ci_scan_type_idc, ci_temp.ci_color_description_present_flag,
++         ci_temp.ci_chroma_sample_position_present_flag,
++         ci_temp.ci_aspect_ratio_info_present_flag,
++         ci_temp.ci_timing_info_present_flag,
++         rb->bit_offset);
++#endif
++
+   if (ci_temp.ci_color_description_present_flag) {
+     read_ci_color_info(&ci_temp, rb);
++
++#if DEBUG_CI_HDR
++    printf("CI: post-colordesc[id=%d,pri=%d,trc=%d,mtrx=%d,rng=%d]: off=%u\n",
++           ci_temp.color_info.color_description_idc,
++           ci_temp.color_info.color_primaries,
++           ci_temp.color_info.transfer_characteristics,
++           ci_temp.color_info.matrix_coefficients,
++           ci_temp.color_info.full_range_flag, rb->bit_offset);
++#endif
+   } else {
+     ci_temp.color_info.color_description_idc = AVM_COLOR_DESC_IDC_EXPLICIT;
+     ci_temp.color_info.color_primaries = AVM_CICP_CP_UNSPECIFIED;
+@@ -176,6 +197,11 @@ uint32_t av2_read_content_interpretation_obu(struct AV2Decoder *pbi,
+     else
+       ci_temp.ci_chroma_sample_position[1] =
+           ci_temp.ci_chroma_sample_position[0];
++#if DEBUG_CI_HDR
++    printf("CI: post-chromasampleposition[chr=%d/%d]: off=%u\n",
++           ci_temp.ci_chroma_sample_position[0],
++           ci_temp.ci_chroma_sample_position[1], rb->bit_offset);
++#endif
+   } else {
+     ci_temp.ci_chroma_sample_position[0] = AVM_CSP_UNSPECIFIED;
+     ci_temp.ci_chroma_sample_position[1] = AVM_CSP_UNSPECIFIED;
+@@ -187,17 +213,33 @@ uint32_t av2_read_content_interpretation_obu(struct AV2Decoder *pbi,
+       avm_internal_error(&cm->error, AVM_CODEC_UNSUP_BITSTREAM,
+                          "Incorrect SAR values");
+     }
++#if DEBUG_CI_HDR
++    printf("CI: post-sampleaspectratio[id=%d,sar=%d:%d]: off=%u\n",
++           ci_temp.sar_info.sar_aspect_ratio_idc,
++           ci_temp.sar_info.sar_width,
++           ci_temp.sar_info.sar_height, rb->bit_offset);
++#endif
+   }
+ 
+-  if (ci_temp.ci_timing_info_present_flag)
++  if (ci_temp.ci_timing_info_present_flag) {
+     av2_read_timing_info_header(&ci_temp.timing_info, &cm->error, rb);
++#if DEBUG_CI_HDR
++    printf("CI: post-timinginfo[nuidt:%d,ts:%d,eei:%d,ntped:%d]: off=%u\n",
++           ci_temp.timing_info.num_units_in_display_tick,
++           ci_temp.timing_info.time_scale,
++           ci_temp.timing_info.equal_elemental_interval,
++           ci_temp.timing_info.num_ticks_per_elemental_duration,
++           rb->bit_offset);
++#endif
++  }
+ 
+   size_t bits_before_ext = rb->bit_offset - saved_bit_offset;
+   ci_temp.ci_extension_present_flag = avm_rb_read_bit(rb);
++  int extension_bits = 0;
+   if (ci_temp.ci_extension_present_flag) {
+     // Extension data bits = total - bits_read_before_extension -1 (ext flag)
+     // - trailing bits
+-    int extension_bits = read_obu_extension_bits(
++    extension_bits = read_obu_extension_bits(
+         rb->bit_buffer, rb->bit_buffer_end - rb->bit_buffer, bits_before_ext,
+         &cm->error);
+     if (extension_bits > 0) {
+@@ -206,6 +248,11 @@ uint32_t av2_read_content_interpretation_obu(struct AV2Decoder *pbi,
+       // No extension data present
+     }
+   }
++#if DEBUG_CI_HDR
++  printf("CI: post-extension[%d,nbits=%d]: off=%u\n",
++         ci_temp.ci_extension_present_flag, extension_bits,
++         rb->bit_offset);
++#endif
+   if (av2_check_trailing_bits(pbi, rb) != 0) {
+     // cm->error.error_code is already set.
+     return 0;
+diff --git a/av2/decoder/obu_fgm.c b/av2/decoder/obu_fgm.c
+index 309d09dfe..0d96b6486 100644
+--- a/av2/decoder/obu_fgm.c
++++ b/av2/decoder/obu_fgm.c
+@@ -26,6 +26,8 @@
+ #include "av2/decoder/decodeframe.h"
+ #include "av2/decoder/obu.h"
+ 
++#define DEBUG_FGM_HDR 0
++
+ void copy_fgm_from_list(AV2_COMMON *cm, avm_film_grain_t *pars,
+                         const struct film_grain_model *fgm) {
+   const SequenceHeader *const seq_params = &cm->seq_params;
+@@ -68,7 +70,11 @@ void copy_fgm_from_list(AV2_COMMON *cm, avm_film_grain_t *pars,
+ 
+ static void read_film_grain_model(struct film_grain_model *fgm, int chroma_idc,
+                                   struct avm_read_bit_buffer *rb,
+-                                  struct avm_internal_error_info *error_info) {
++                                  struct avm_internal_error_info *error_info
++#if DEBUG_FGM_HDR
++                                  , const int idx
++#endif
++                                  ) {
+   int monochrome = chroma_idc == CHROMA_FORMAT_400;
+   int subsampling_x = chroma_idc == CHROMA_FORMAT_444 ? 0 : 1;
+   int subsampling_y =
+@@ -120,6 +126,11 @@ static void read_film_grain_model(struct film_grain_model *fgm, int chroma_idc,
+         }
+         fgm->fgm_scaling_points[c][i][1] = avm_rb_read_literal(rb, bitsScal);
+       }
++#if DEBUG_FGM_HDR
++      printf("FGM: post-scaling_points[id=%d,pl=%d,cnt=%d,bits=%d|%d]: off=%u\n",
++             idx, c, fgm->fgm_points[c], bitsIncr, bitsScal,
++             rb->bit_offset);
++#endif
+     }
+   }
+ 
+@@ -151,6 +162,10 @@ static void read_film_grain_model(struct film_grain_model *fgm, int chroma_idc,
+     int midPointY = 1 << (BitsArY - 1);
+     for (int i = 0; i < num_pos_luma; i++)
+       fgm->ar_coeffs_y[i] = avm_rb_read_literal(rb, BitsArY) - midPointY;
++#if DEBUG_FGM_HDR
++    printf("FGM: post-ar_coefs[id=%d,pl=%d,cnt=%d->%d,bits=%d]: off=%u\n",
++           idx, 0, fgm->ar_coeff_lag, num_pos_luma, BitsArY, rb->bit_offset);
++#endif
+   }
+ 
+   if (fgm->fgm_points[1] || fgm->fgm_scale_from_channel0_flag) {
+@@ -159,6 +174,10 @@ static void read_film_grain_model(struct film_grain_model *fgm, int chroma_idc,
+     int midPointCb = 1 << (BitsArCb - 1);
+     for (int i = 0; i < num_pos_chroma; i++)
+       fgm->ar_coeffs_cb[i] = avm_rb_read_literal(rb, BitsArCb) - midPointCb;
++#if DEBUG_FGM_HDR
++    printf("FGM: post-ar_coefs[id=%d,pl=%d,cnt=%d->%d,bits=%d]: off=%u\n",
++           idx, 1, fgm->ar_coeff_lag, num_pos_chroma, BitsArCb, rb->bit_offset);
++#endif
+   }
+ 
+   if (fgm->fgm_points[2] || fgm->fgm_scale_from_channel0_flag) {
+@@ -167,6 +186,10 @@ static void read_film_grain_model(struct film_grain_model *fgm, int chroma_idc,
+     int midPointCr = 1 << (BitsArCr - 1);
+     for (int i = 0; i < num_pos_chroma; i++)
+       fgm->ar_coeffs_cr[i] = avm_rb_read_literal(rb, BitsArCr) - midPointCr;
++#if DEBUG_FGM_HDR
++    printf("FGM: post-ar_coefs[id=%d,pl=%d,cnt=%d->%d,bits=%d]: off=%u\n",
++           idx, 2, fgm->ar_coeff_lag, num_pos_chroma, BitsArCr, rb->bit_offset);
++#endif
+   }
+ 
+   fgm->ar_coeff_shift = avm_rb_read_literal(rb, 2) + 6;  // 6 + value
+@@ -193,6 +216,19 @@ static void read_film_grain_model(struct film_grain_model *fgm, int chroma_idc,
+     fgm->mc_identity = 0;
+ 
+   fgm->block_size = avm_rb_read_bit(rb);
++#if DEBUG_FGM_HDR
++  printf("FGM: post-data[id=%d,sh=%d|%d|%d,uvm=%d|%d|%d|%d|%d|%d,overlap=%d,"
++         "clip=%d,mcid=%d,bs=%d]: off=%u\n", idx,
++         fgm->scaling_shift, fgm->ar_coeff_shift, fgm->grain_scale_shift,
++         fgm->fgm_points[1] ? fgm->cb_mult - 128 : 0,
++         fgm->fgm_points[1] ? fgm->cb_luma_mult - 128 : 0,
++         fgm->fgm_points[1] ? fgm->cb_offset - 256 : 0,
++         fgm->fgm_points[2] ? fgm->cr_mult - 128 : 0,
++         fgm->fgm_points[2] ? fgm->cr_luma_mult - 128 : 0,
++         fgm->fgm_points[2] ? fgm->cr_offset - 256 : 0,
++         fgm->overlap_flag, fgm->clip_to_restricted_range,
++         fgm->mc_identity, fgm->block_size, rb->bit_offset);
++#endif
+ }
+ 
+ // acc_fgm_id_bitmap is an in/out parameter. The caller should set
+@@ -217,6 +253,10 @@ uint32_t read_fgm_obu(AV2Decoder *pbi, const int obu_tlayer_id,
+     avm_internal_error(&pbi->common.error, AVM_CODEC_UNSUP_BITSTREAM,
+                        "Invalid fgm_chroma_idc [%d].", fgm_chroma_idc);
+   }
++#if DEBUG_FGM_HDR
++  printf("FGM: post-init[mask=0x%x,layout=%d]: off=%u\n",
++         fgm_bit_map, fgm_chroma_idc, rb->bit_offset);
++#endif
+   for (int j = 0; j < MAX_FGM_NUM; j++) {
+     // This process overwrites the position(pbi->fg_list[fgm_id]) if the fgm_id
+     // is the same.
+@@ -228,7 +268,11 @@ uint32_t read_fgm_obu(AV2Decoder *pbi, const int obu_tlayer_id,
+       pbi->fgm_list[fgm_id].fgm_tlayer_id = obu_tlayer_id;
+       pbi->fgm_list[fgm_id].fgm_chroma_idc = fgm_chroma_idc;
+       read_film_grain_model(&pbi->fgm_list[fgm_id], fgm_chroma_idc, rb,
+-                            &pbi->common.error);
++                            &pbi->common.error
++#if DEBUG_FGM_HDR
++                            , j
++#endif
++                            );
+     }
+   }
+   if (av2_check_trailing_bits(pbi, rb) != 0) {
+diff --git a/av2/decoder/obu_qm.c b/av2/decoder/obu_qm.c
+index 95e788d74..81929d08b 100644
+--- a/av2/decoder/obu_qm.c
++++ b/av2/decoder/obu_qm.c
+@@ -28,6 +28,8 @@
+ #include "av2/common/scan.h"
+ #include "av2/common/quant_common.h"
+ 
++#define DEBUG_QM_HDR 0
++
+ void alloc_qmatrix(struct quantization_matrix_set *qm_set) {
+   int num_planes = 3;
+   const TX_SIZE fund_tsize[3] = { TX_8X8, TX_8X4, TX_4X8 };
+@@ -176,6 +178,11 @@ uint32_t read_qm_obu(AV2Decoder *pbi, int obu_tlayer_id, int obu_mlayer_id,
+     *qm_bit_map_zero_signalled = 1;
+     av2_copy_predefined_qmatrices_to_list(pbi, num_planes);
+     for (int j = 0; j < NUM_CUSTOM_QMS; j++) pbi->qm_protected[j] = 1;
++#if DEBUG_QM_HDR
++    printf("QM: post-init[mask=0x%x,num_planes=%d]: off=%u\n",
++           qm_bit_map, num_planes,
++           rb->bit_offset);
++#endif
+   } else {
+     for (int j = 0; j < NUM_CUSTOM_QMS; j++) {
+       if (qm_bit_map & (1 << j)) {
+diff --git a/avm/debug.h b/avm/debug.h
+index 36030e147..6a1bb0994 100644
+--- a/avm/debug.h
++++ b/avm/debug.h
+@@ -30,5 +30,7 @@
+ 
+ #define DEBUG_OBU_HDR 0
+ #define DEBUG_SEQ_HDR 0
++#define DEBUG_FRAME_HDR 0
++#define DEBUG_MULTI_FRAME_HDR 0
+ 
+ #endif /* AVM_DEBUG_H */
+-- 
+2.54.0
+

@@ -1,0 +1,364 @@
+/*
+ * Copyright © 2018-2026, VideoLAN and dav2d authors
+ * Copyright © 2018-2026, Two Orioles, LLC
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright notice, this
+ *    list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright notice,
+ *    this list of conditions and the following disclaimer in the documentation
+ *    and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+ * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+ * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+ * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#include "config.h"
+
+#include <string.h>
+
+#include "common/intops.h"
+
+#include "src/cdef_apply.h"
+
+enum Backup2x8Flags {
+    BACKUP_2X8_Y = 1 << 0,
+    BACKUP_2X8_UV = 1 << 1,
+};
+
+static void backup2lines(pixel *const dst[3], /*const*/ pixel *const src[3],
+                         const ptrdiff_t stride[2],
+                         const enum Dav2dPixelLayout layout)
+{
+    const ptrdiff_t y_stride = PXSTRIDE(stride[0]);
+    if (y_stride < 0)
+        pixel_copy(dst[0] + y_stride, src[0] + 7 * y_stride, -2 * y_stride);
+    else
+        pixel_copy(dst[0], src[0] + 6 * y_stride, 2 * y_stride);
+
+    if (layout != DAV2D_PIXEL_LAYOUT_I400) {
+        const ptrdiff_t uv_stride = PXSTRIDE(stride[1]);
+        if (uv_stride < 0) {
+            const int uv_off = layout == DAV2D_PIXEL_LAYOUT_I420 ? 3 : 7;
+            pixel_copy(dst[1] + uv_stride, src[1] + uv_off * uv_stride, -2 * uv_stride);
+            pixel_copy(dst[2] + uv_stride, src[2] + uv_off * uv_stride, -2 * uv_stride);
+        } else {
+            const int uv_off = layout == DAV2D_PIXEL_LAYOUT_I420 ? 2 : 6;
+            pixel_copy(dst[1], src[1] + uv_off * uv_stride, 2 * uv_stride);
+            pixel_copy(dst[2], src[2] + uv_off * uv_stride, 2 * uv_stride);
+        }
+    }
+}
+
+static void backup2x8(pixel dst[3][8][2],
+                      /*const*/ pixel *const src[3],
+                      const ptrdiff_t src_stride[2], ptrdiff_t x_off,
+                      const enum Dav2dPixelLayout layout,
+                      const enum Backup2x8Flags flag)
+{
+    ptrdiff_t y_off = 0;
+    if (flag & BACKUP_2X8_Y) {
+        const ptrdiff_t y_stride = PXSTRIDE(src_stride[0]);
+        const pixel *src0 = &src[0][x_off - 2];
+        for (int y = 0; y < 8; y++, y_off += y_stride)
+            pixel_copy(dst[0][y], &src0[y_off], 2);
+    }
+
+    if (layout == DAV2D_PIXEL_LAYOUT_I400 || !(flag & BACKUP_2X8_UV))
+        return;
+
+    const int ss_ver = layout == DAV2D_PIXEL_LAYOUT_I420;
+    const int ss_hor = layout != DAV2D_PIXEL_LAYOUT_I444;
+
+    x_off >>= ss_hor;
+    y_off = 0;
+    const ptrdiff_t uv_stride = PXSTRIDE(src_stride[1]);
+    const pixel *src1 = &src[1][x_off - 2], *const src2 = &src[2][x_off - 2];
+    for (int y = 0; y < (8 >> ss_ver); y++, y_off += uv_stride) {
+        pixel_copy(dst[1][y], &src1[y_off], 2);
+        pixel_copy(dst[2][y], &src2[y_off], 2);
+    }
+}
+
+static int adjust_strength(const int strength, const unsigned var) {
+    if (!var) return 0;
+    const int i = var >> 6 ? imin(ulog2(var >> 6), 12) : 0;
+    return (strength * (4 + i) + 8) >> 4;
+}
+
+void bytefn(dav2d_cdef_slice)(Dav2dTaskContext *const tc,
+                              pixel *const p[3],
+                              const Av2Filter *const lflvl,
+                              const int by_start, const int by_end,
+                              const int by64)
+{
+    Dav2dFrameContext *const f = (Dav2dFrameContext *)tc->f;
+    const Dav2dContext *const c = f->c;
+    const int bitdepth_min_8 = BITDEPTH == 8 ? 0 : f->cur.p.p.bpc - 8;
+    const Dav2dDSPContext *const dsp = f->dsp;
+    enum CdefEdgeFlags edges = CDEF_HAVE_BOTTOM | (by_start > 0 ? CDEF_HAVE_TOP : 0);
+    pixel *ptrs[3] = { p[0], p[1], p[2] };
+    const int sb64w = (f->bw + 15) >> 4;
+    const int damping = f->frame_hdr->cdef.damping + bitdepth_min_8;
+    const int on_skip_tx = f->frame_hdr->cdef.on_skiptx;
+    const enum Dav2dPixelLayout layout = f->cur.p.p.layout;
+    const int uv_idx = DAV2D_PIXEL_LAYOUT_I444 - layout;
+    const int ss_hor = layout != DAV2D_PIXEL_LAYOUT_I444;
+    const int ss_ver = layout == DAV2D_PIXEL_LAYOUT_I420;
+    static const uint8_t uv_dirs[2][8] = { { 0, 1, 2, 3, 4, 5, 6, 7 },
+                                           { 7, 0, 2, 4, 5, 6, 6, 6 } };
+    const uint8_t *uv_dir = uv_dirs[layout == DAV2D_PIXEL_LAYOUT_I422];
+    const ptrdiff_t y_stride = PXSTRIDE(f->cur.p.stride[0]);
+    const ptrdiff_t uv_stride = PXSTRIDE(f->cur.p.stride[1]);
+
+    for (int by = by_start; by < by_end; by += 2, edges |= CDEF_HAVE_TOP) {
+        const int tf = tc->lf.top_pre_cdef_toggle;
+        const int by_idx = (by & 0x3e) >> 1;
+        if (by + 2 >= f->bh) edges &= ~CDEF_HAVE_BOTTOM;
+        const int slice_top = by == by_start && !((by + 2) & 15);
+        const int slice_bottom = by + 2 == by_end && !((by + 4) & 15);
+
+        if (!slice_bottom && edges & CDEF_HAVE_BOTTOM) {
+            // backup pre-filter data for next iteration
+            backup2lines(tc->lf.cdef_line[!tf], ptrs, f->cur.p.stride, layout);
+        }
+
+        const pixel *top_base[3], *bot_base[3];
+        const int n_planes = layout == DAV2D_PIXEL_LAYOUT_I400 ? 1 : 3;
+        if (slice_top) {
+            assert(edges & CDEF_HAVE_TOP);
+            const int line = c->n_tc == 1 ? f->lf.top_lr_db_toggle * 4 : by64 * 4 - 4;
+            for (int pl = 0; pl < n_planes; pl++)
+                top_base[pl] = &f->lf.lr_db_line[pl][line * (pl ? uv_stride : y_stride)];
+        } else {
+            for (int pl = 0; pl < n_planes; pl++)
+                top_base[pl] = tc->lf.cdef_line[tf][pl];
+        }
+        if (slice_bottom) {
+            const int line = c->n_tc == 1 ? !f->lf.top_lr_db_toggle * 4 + 2 : by64 * 4 + 2;
+            for (int pl = 0; pl < n_planes; pl++)
+                bot_base[pl] = &f->lf.lr_db_line[pl][line * (pl ? uv_stride : y_stride)];
+        } else {
+            bot_base[0] = ptrs[0] + 8 * y_stride;
+            for (int pl = 1; pl < n_planes; pl++)
+                bot_base[pl] = ptrs[pl] + (8 >> ss_ver) * uv_stride;
+        }
+
+        ALIGN_STK_16(pixel, lr_bak, 2 /* idx */, [3 /* plane */][8 /* y */][2 /* x */]);
+        pixel *iptrs[3] = { ptrs[0], ptrs[1], ptrs[2] };
+        edges &= ~CDEF_HAVE_LEFT;
+        edges |= CDEF_HAVE_RIGHT;
+        enum Backup2x8Flags prev_flag = 0;
+        for (int sb64x = 0, bit = 0; sb64x < sb64w; sb64x++, edges |= CDEF_HAVE_LEFT) {
+            ALIGN_STK_64(uint8_t, ccso_lut_idx, 3, [64*8]);
+            const int sb256x = sb64x >> 2;
+            const int sb64x_idx = sb64x & 3;
+            const int sb64_idx = ((by & 0x30) >> 2) + sb64x_idx;
+            const int cdef_idx = lflvl[sb256x].cdef_idx[sb64_idx];
+
+            if (f->c->inloop_filters & DAV2D_INLOOPFILTER_CCSO) {
+                const enum Backup2x8Flags flag = lflvl[sb256x].ccso[0][sb64_idx] |
+                    lflvl[sb256x].ccso[1][sb64_idx] |
+                    lflvl[sb256x].ccso[2][sb64_idx];
+                const enum Backup2x8Flags do_left = flag & ~prev_flag;
+                prev_flag |= flag;
+                if (do_left && edges & CDEF_HAVE_LEFT) {
+                    // we didn't backup the prefilter data because we didn't
+                    // filter it, so do it here instead
+                    backup2x8(lr_bak[bit], iptrs, f->cur.p.stride, 0, layout, do_left);
+                }
+
+                for (int pl = 0; pl < 3; pl++) {
+                    if (!lflvl[sb256x].ccso[pl][sb64_idx] ||
+                        !(c->inloop_filters & DAV2D_INLOOPFILTER_CCSO))
+                    {
+                        continue;
+                    }
+
+                    const Dav2dFrameHeader *const hdr = f->frame_hdr;
+                    const int pl_uv = !!pl;
+                    const unsigned max_band = hdr->ccso.p[pl].max_band_log2;
+                    const int w = imin(16, f->bw - sb64x * 16) * 4;
+                    assert(w >= 0);
+
+                    if (hdr->ccso.p[pl].bo_only) {
+                        dsp->ccso.prep_bo[pl_uv * uv_idx](ccso_lut_idx[pl],
+                            iptrs[0], f->cur.p.stride[0], max_band,
+                            w >> (pl_uv * ss_hor) HIGHBD_CALL_SUFFIX);
+                        continue;
+                    }
+
+                    const unsigned ext_filter = hdr->ccso.p[pl].ext_filter_support;
+                    const unsigned scale_idx = hdr->ccso.p[pl].scale_idx;
+                    const unsigned quant =
+                        dav2d_ccso_quant_sz[scale_idx][hdr->ccso.p[pl].quant_idx];
+                    const int edge_clf = hdr->ccso.p[pl].edge_clf;
+                    enum CdefEdgeFlags sb_edges = edges;
+                    if ((sb64x + 1) * 16 >= f->bw) sb_edges &= ~CDEF_HAVE_RIGHT;
+                    const pixel *const top = top_base[0] + sb64x * 64 + y_stride;
+                    const pixel *const bot = bot_base[0] + sb64x * 64;
+
+                    dsp->ccso.prep_clf[pl_uv * uv_idx](ccso_lut_idx[pl],
+                        iptrs[0], f->cur.p.stride[0], lr_bak[bit][0], top, bot,
+                        max_band, ext_filter, quant, edge_clf,
+                        w >> (pl_uv * ss_hor), sb_edges HIGHBD_CALL_SUFFIX);
+                }
+            }
+
+            const uint16_t (*y_ll_mask)[4], (*uv_ll_mask)[4];
+            if (f->frame_hdr->any_lossless /* segmentation + at least 1 lossless */) {
+                y_ll_mask = (const uint16_t(*)[4])
+                    &lflvl[sb256x].lossless_mask_y[2 * by_idx][sb64x_idx];
+                uv_ll_mask = (const uint16_t(*)[4])
+                    &lflvl[sb256x].lossless_mask_uv[2 * by_idx >> ss_ver][sb64x_idx];
+            } else {
+                static const uint16_t zero_ll_mask[2][4] = { { 0 } };
+                assert(!f->frame_hdr->all_lossless);
+                y_ll_mask = uv_ll_mask = zero_ll_mask;
+            }
+
+            if (cdef_idx == -1 ||
+                (!f->frame_hdr->cdef.y_strength[cdef_idx] &&
+                 !f->frame_hdr->cdef.uv_strength[cdef_idx]) ||
+                 !(f->c->inloop_filters & DAV2D_INLOOPFILTER_CDEF))
+            {
+                prev_flag = 0;
+                goto next_sb;
+            }
+
+            const unsigned noskip_mask = on_skip_tx ? ~0U :
+                lflvl[sb256x].noskip_mask[by_idx][sb64x_idx];
+
+            const int y_lvl = f->frame_hdr->cdef.y_strength[cdef_idx];
+            const int uv_lvl = f->frame_hdr->cdef.uv_strength[cdef_idx];
+            const enum Backup2x8Flags flag = !!y_lvl + (!!uv_lvl << 1);
+
+            const int y_pri_lvl = (y_lvl >> 2) << bitdepth_min_8;
+            int y_sec_lvl = y_lvl & 3;
+            y_sec_lvl += y_sec_lvl == 3;
+            y_sec_lvl <<= bitdepth_min_8;
+
+            const int uv_pri_lvl = (uv_lvl >> 2) << bitdepth_min_8;
+            int uv_sec_lvl = uv_lvl & 3;
+            uv_sec_lvl += uv_sec_lvl == 3;
+            uv_sec_lvl <<= bitdepth_min_8;
+
+            pixel *bptrs[3] = { iptrs[0], iptrs[1], iptrs[2] };
+            for (int bx = sb64x * 16; bx < imin((sb64x + 1) * 16, f->bw);
+                 bx += 2, edges |= CDEF_HAVE_LEFT)
+            {
+                if (bx + 2 >= f->bw) edges &= ~CDEF_HAVE_RIGHT;
+
+                // check if this 8x8 block had any coded coefficients; if not,
+                // go to the next block. A block with any lossless luma isn't
+                // filtered in any plane.
+                const unsigned bx_mask = 3 << (bx & 14);
+                const int y_lossless = (y_ll_mask[0][0] | y_ll_mask[1][0]) & bx_mask;
+                const unsigned uvbx_mask = (3 >> ss_hor) << ((bx & 14) >> ss_hor);
+                const int uv_lossless =
+                    (uv_ll_mask[0][0] | uv_ll_mask[!ss_ver][0]) & uvbx_mask;
+                if (y_lossless | !(noskip_mask & bx_mask)) {
+                    prev_flag = 0;
+                    goto next_b;
+                }
+                const enum Backup2x8Flags do_left = flag & ~prev_flag;
+                prev_flag = flag;
+                if (do_left && edges & CDEF_HAVE_LEFT) {
+                    // we didn't backup the prefilter data because it wasn't
+                    // there, so do it here instead
+                    backup2x8(lr_bak[bit], bptrs, f->cur.p.stride, 0, layout, do_left);
+                }
+                if (edges & CDEF_HAVE_RIGHT) {
+                    // backup pre-filter data for next iteration
+                    backup2x8(lr_bak[!bit], bptrs, f->cur.p.stride, 8, layout, flag);
+                }
+
+                int dir;
+                unsigned variance;
+                if (y_pri_lvl || uv_pri_lvl)
+                    dir = dsp->cdef.dir(bptrs[0], f->cur.p.stride[0],
+                                        &variance HIGHBD_CALL_SUFFIX);
+
+                const ptrdiff_t x_y = (ptrdiff_t) bx * 4, x_uv = x_y >> ss_hor;
+                if (y_pri_lvl) {
+                    const int adj_y_pri_lvl = adjust_strength(y_pri_lvl, variance);
+                    if (adj_y_pri_lvl | y_sec_lvl)
+                        dsp->cdef.fb[0](bptrs[0], f->cur.p.stride[0], lr_bak[bit][0],
+                                        top_base[0] + x_y, bot_base[0] + x_y,
+                                        adj_y_pri_lvl, y_sec_lvl,
+                                        dir, damping, edges HIGHBD_CALL_SUFFIX);
+                } else if (y_sec_lvl)
+                    dsp->cdef.fb[0](bptrs[0], f->cur.p.stride[0], lr_bak[bit][0],
+                                    top_base[0] + x_y, bot_base[0] + x_y,
+                                    0, y_sec_lvl, 0, damping,
+                                    edges HIGHBD_CALL_SUFFIX);
+
+                if (!uv_lvl || uv_lossless) goto skip_uv;
+                assert(layout != DAV2D_PIXEL_LAYOUT_I400);
+
+                const int uvdir = uv_pri_lvl ? uv_dir[dir] : 0;
+                for (int pl = 1; pl <= 2; pl++) {
+                    dsp->cdef.fb[uv_idx](bptrs[pl], f->cur.p.stride[1],
+                                         lr_bak[bit][pl],
+                                         top_base[pl] + x_uv, bot_base[pl] + x_uv,
+                                         uv_pri_lvl, uv_sec_lvl, uvdir,
+                                         damping - 1, edges HIGHBD_CALL_SUFFIX);
+                }
+
+            skip_uv:
+                bit ^= 1;
+
+            next_b:
+                bptrs[0] += 8;
+                bptrs[1] += 8 >> ss_hor;
+                bptrs[2] += 8 >> ss_hor;
+            }
+
+        next_sb:
+            if (f->c->inloop_filters & DAV2D_INLOOPFILTER_CCSO) {
+                const enum Backup2x8Flags flag = lflvl[sb256x].ccso[0][sb64_idx] |
+                    ((lflvl[sb256x].ccso[1][sb64_idx] |
+                      lflvl[sb256x].ccso[2][sb64_idx]) << 1);
+                // XXX could improve the (actual) backups prior to running filter
+                // (so the right side ones) by checking whether next sb/b needs
+                // it (if has_cdef or has_ccso)
+                const enum Backup2x8Flags do_right = flag & ~prev_flag;
+                if (do_right && (sb64x + 1) * 16 < f->bw) {
+                    backup2x8(lr_bak[bit], iptrs, f->cur.p.stride, 64,
+                              layout, do_right);
+                    prev_flag |= do_right;
+                }
+                for (int pl = 0; pl < 3; pl++)
+                    if (lflvl[sb256x].ccso[pl][sb64_idx]) {
+                        const int w = imin(16, f->bw - sb64x * 16) * 4;
+                        dsp->ccso.add(iptrs[pl], f->cur.p.stride[!!pl],
+                                      ccso_lut_idx[pl], 64 >> (!!pl * ss_hor),
+                                      f->frame_hdr->ccso.p[pl].filter_off,
+                                      dav2d_ccso_offset[f->frame_hdr->ccso.p[pl].scale_idx],
+                                      pl ? uv_ll_mask : y_ll_mask,
+                                      w >> (!!pl * ss_hor), 8 >> (!!pl * ss_ver) HIGHBD_CALL_SUFFIX);
+                    }
+            }
+            iptrs[0] += 64;
+            iptrs[1] += 64 >> ss_hor;
+            iptrs[2] += 64 >> ss_hor;
+        }
+
+        ptrs[0] += 8 * y_stride;
+        ptrs[1] += (8 >> ss_ver) * uv_stride;
+        ptrs[2] += (8 >> ss_ver) * uv_stride;
+        tc->lf.top_pre_cdef_toggle ^= 1;
+    }
+}

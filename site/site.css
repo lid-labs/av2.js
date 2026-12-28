@@ -1,0 +1,194 @@
+/* Styles shared by every page of the site, same structure as hevcjs.dev. Colours: theme.css. */
+body { -webkit-font-smoothing: antialiased; }
+.gradient-text {
+  background: var(--accent-text);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.stat-card {
+  background: linear-gradient(145deg, rgba(var(--accent-rgb), 0.08) 0%, rgba(39, 39, 42, 0.5) 100%);
+  border: 1px solid rgba(var(--accent-rgb), 0.15);
+}
+.stat-card:hover {
+  border-color: rgba(var(--accent-rgb), 0.35);
+  transform: translateY(-2px);
+  transition: all 0.2s ease;
+}
+.pipeline-step { position: relative; }
+.pipeline-step::after {
+  content: '\2192';
+  position: absolute;
+  right: -1.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent);
+  font-size: 1.25rem;
+}
+.pipeline-step:last-child::after { content: ''; }
+.code-block {
+  background: rgba(10, 10, 11, 0.8);
+  border: 1px solid rgba(var(--accent-rgb), 0.15);
+}
+@media (max-width: 768px) {
+  .pipeline-step::after {
+    content: '\2193';
+    right: 50%;
+    top: auto;
+    bottom: -1.5rem;
+    transform: translateX(50%);
+  }
+}
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Hero and star calls-to-action */
+.hero {
+  background: url(header-tiles.svg) right center / cover, var(--grad);
+  padding: 5rem 1.5rem 3.5rem;
+  color: #fff;
+}
+.hero-inner { max-width: 72rem; margin: 0 auto; }
+.hero h1 {
+  font-family: 'Bricolage Grotesque', Inter, sans-serif;
+  font-size: clamp(4.5rem, 15vw, 11rem);
+  line-height: 0.95;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  margin: 0 0 1.5rem;
+}
+.hero-lead { font-size: clamp(1.5rem, 3.2vw, 2.25rem); line-height: 1.25; font-weight: 700; max-width: 40rem; margin: 0 0 1rem; }
+.hero-sub { font-size: 1.125rem; line-height: 1.6; max-width: 38rem; margin: 0 0 2.5rem; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.btn-star, .btn-demo {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  border-radius: 9999px; font-weight: 700; line-height: 1;
+}
+.btn-star { background: #fff; color: var(--star-ink); }
+.btn-star .star { width: 1.35em; height: 1.35em; fill: #ffb800; }
+.btn-star-lg { font-size: 1.25rem; padding: 1.15rem 2rem; box-shadow: 0 14px 40px rgba(var(--hero-shadow-rgb), 0.45); }
+.btn-star:hover { background: #fff3c4; }
+.btn-demo { padding: 1.15rem 1.75rem; border: 2px solid rgba(255, 255, 255, 0.75); }
+.btn-demo:hover { background: rgba(255, 255, 255, 0.15); }
+.hero a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.hero-proof {
+  display: flex; flex-wrap: wrap; gap: 0.75rem 2.5rem;
+  margin: 3.5rem 0 0; padding: 1.25rem 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+  font-weight: 600; text-shadow: 0 1px 8px rgba(var(--hero-shadow-rgb), 0.45);
+}
+@media (max-width: 640px) {
+  /* The sparse left side of the tile pattern sits behind the text. */
+  .hero { background-position: left center, center; }
+}
+
+/* Navigation bar shared by every page, in the hero's colours.
+   Sticky rather than fixed: it takes its own height, so no page compensates for it. */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--grad);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+}
+.site-nav a { color: #fff; text-decoration: none; white-space: nowrap; }
+.site-nav a:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.site-nav .site-nav-brand {
+  font-family: 'Bricolage Grotesque', Inter, system-ui, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+.site-nav-links { display: flex; gap: 0.25rem; min-width: 0; overflow-x: auto; }
+.site-nav-links a {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+  padding: 0.6rem 0.75rem;
+  border-radius: 9999px;
+}
+.site-nav-links a:hover { background: rgba(255, 255, 255, 0.14); }
+.site-nav-links a.active { background: rgba(255, 255, 255, 0.24); }
+.site-nav .site-star {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.1rem;
+  border-radius: 9999px;
+  background: #fff;
+  color: var(--star-ink);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.site-nav .site-star:hover { background: #fff3c4; }
+.site-star svg { width: 1.15em; height: 1.15em; fill: #ffb800; }
+@media (max-width: 860px) {
+  /* Two rows: brand and star, then the links, which scroll sideways if needed. */
+  .site-nav { flex-wrap: wrap; gap: 0.5rem; padding: 0.6rem 1rem; }
+  .site-nav .site-star { order: 2; }
+  .site-nav-links { order: 3; width: 100%; }
+}
+
+/* Documentation pages: FAQ, tables, option lists */
+details {
+  border: 1px solid #27272a;
+  border-radius: 0.5rem;
+  background: #18181b;
+  transition: all 0.2s ease;
+}
+details[open] { border-color: rgba(var(--accent-rgb), 0.3); }
+details summary {
+  cursor: pointer;
+  padding: 1rem 1.5rem;
+  font-weight: 600;
+  color: #e4e4e7;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::after {
+  content: '+';
+  color: var(--accent);
+  font-size: 1.25rem;
+  font-weight: 700;
+  transition: transform 0.2s ease;
+}
+details[open] summary::after { transform: rotate(45deg); }
+details .faq-answer { padding: 0 1.5rem 1rem; color: #a1a1aa; line-height: 1.625; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #a1a1aa;
+  border-bottom: 1px solid #27272a;
+}
+td {
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  color: #e4e4e7;
+  border-bottom: 1px solid rgba(39, 39, 42, 0.5);
+}
+tr:last-child td { border-bottom: none; }
+.param-name { color: var(--accent-light); }
+
+/* Legal page */
+.legal h2 { font-size: 1.25rem; font-weight: 700; color: #fff; margin: 2rem 0 0.75rem; }
+.legal p, .legal li { line-height: 1.7; margin-bottom: 0.5rem; }
+.legal ul { list-style: none; }
+.legal a { color: var(--accent-light); text-decoration: underline; }

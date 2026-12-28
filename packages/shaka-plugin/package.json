@@ -1,0 +1,47 @@
+{
+  "name": "@av2js/shaka-plugin",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shaka Player transmuxer plugin: plays AV2 by transcoding it to H.264 in a worker",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist/",
+    "LICENSE",
+    "PATENTS",
+    "THIRD-PARTY-NOTICES.md",
+    "README.md"
+  ],
+  "license": "MIT",
+  "homepage": "https://av2js.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lid-labs/av2.js.git",
+    "directory": "packages/shaka-plugin"
+  },
+  "scripts": {
+    "build": "tsup && tsc -p tsconfig.build.json",
+    "prepack": "cp ../../LICENSE ../../PATENTS ../../THIRD-PARTY-NOTICES.md .",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@av2js/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "shaka-player": ">=5.3"
+  },
+  "devDependencies": {
+    "shaka-player": "5.3.9",
+    "tsup": "^9.0.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

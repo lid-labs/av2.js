@@ -1,0 +1,10 @@
+/build*
+/Session.vim
+[._]*.swp
+*~
+tags
+.DS_Store
+/tests/argon
+/tests/dav2d-test-data
+*.snap
+/tools/output/xxhash.h

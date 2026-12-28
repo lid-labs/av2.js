@@ -1,0 +1,20 @@
+# Sources et builds tiers, flux de test, sorties de mesure
+work/
+
+*.ivf
+*.obu
+*.yuv
+*.y4m
+
+.DS_Store
+
+# JS : dépendances, builds, copies des licences faites au prepack de @av2js/core
+node_modules/
+packages/*/dist/
+packages/core/LICENSE
+packages/core/PATENTS
+packages/core/THIRD-PARTY-NOTICES.md
+
+packages/shaka-plugin/LICENSE
+packages/shaka-plugin/PATENTS
+packages/shaka-plugin/THIRD-PARTY-NOTICES.md
