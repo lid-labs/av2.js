@@ -1,0 +1,27 @@
+{"clip":"johnny_720p_q160_kf16","segment":0,"frames":16,"dropped":0,"codec":"avc1.640020","init":true,"total_ms":270.5}
+{"clip":"johnny_720p_q160_kf16","segment":1,"frames":16,"dropped":0,"codec":"avc1.640020","init":false,"total_ms":109.6}
+{"clip":"johnny_720p_q160_kf16","segment":2,"frames":16,"dropped":0,"codec":"avc1.640020","init":false,"total_ms":112.4}
+{"clip":"johnny_720p_q160_kf16","segment":3,"frames":12,"dropped":0,"codec":"avc1.640020","init":false,"total_ms":90.6}
+{"clip":"johnny_720p_q160_kf16","start":null,"seek":null,"segments":4,"frames":60,"dropped_transcode":0,"resets":0,"decoded":60,"dropped":0,"width":1280,"height":720,"buffered":[[0,1]],"sourceBuffers":["video/mp4; codecs=\"avc1.640028\""],"errors":[],"ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/159.0.8154.57 Mobile/15E148 Safari/604.1","coi":true,"cores":4,"shaka":"v5.3.9"}
+{"clip":"controlledburn_720p_q160_kf16","segment":0,"frames":16,"dropped":0,"codec":"avc1.64001f","init":true,"total_ms":247.1}
+{"clip":"controlledburn_720p_q160_kf16","segment":1,"frames":16,"dropped":0,"codec":"avc1.64001f","init":false,"total_ms":108.8}
+{"clip":"controlledburn_720p_q160_kf16","segment":2,"frames":16,"dropped":0,"codec":"avc1.64001f","init":false,"total_ms":111.8}
+{"clip":"controlledburn_720p_q160_kf16","segment":3,"frames":12,"dropped":0,"codec":"avc1.64001f","init":false,"total_ms":94.6}
+{"clip":"controlledburn_720p_q160_kf16","start":null,"seek":null,"segments":4,"frames":60,"dropped_transcode":0,"resets":0,"decoded":54,"dropped":0,"width":1280,"height":720,"buffered":[[0,2]],"sourceBuffers":["video/mp4; codecs=\"avc1.640028\""],"errors":[],"ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/159.0.8154.57 Mobile/15E148 Safari/604.1","coi":true,"cores":4,"shaka":"v5.3.9"}
+{"clip":"pedestrian_1080p_q160_kf16","segment":0,"frames":16,"dropped":0,"codec":"avc1.640028","init":true,"total_ms":411.7}
+{"clip":"pedestrian_1080p_q160_kf16","segment":1,"frames":16,"dropped":0,"codec":"avc1.640028","init":false,"total_ms":254.3}
+{"clip":"pedestrian_1080p_q160_kf16","segment":2,"frames":16,"dropped":0,"codec":"avc1.640028","init":false,"total_ms":259.3}
+{"clip":"pedestrian_1080p_q160_kf16","segment":3,"frames":12,"dropped":0,"codec":"avc1.640028","init":false,"total_ms":180.9}
+{"clip":"pedestrian_1080p_q160_kf16","start":null,"seek":null,"segments":4,"frames":60,"dropped_transcode":0,"resets":0,"decoded":38,"dropped":0,"width":1920,"height":1080,"buffered":[[0,2.4]],"sourceBuffers":["video/mp4; codecs=\"avc1.640028\""],"errors":[],"ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/159.0.8154.57 Mobile/15E148 Safari/604.1","coi":true,"cores":4,"shaka":"v5.3.9"}
+{"clip":"crowdrun_1080p_q160_kf16","segment":0,"frames":16,"dropped":0,"codec":"avc1.64002a","init":true,"total_ms":659}
+{"clip":"crowdrun_1080p_q160_kf16","segment":1,"frames":16,"dropped":0,"codec":"avc1.64002a","init":false,"total_ms":481.3}
+{"clip":"crowdrun_1080p_q160_kf16","segment":2,"frames":16,"dropped":0,"codec":"avc1.64002a","init":false,"total_ms":482.3}
+{"clip":"crowdrun_1080p_q160_kf16","segment":3,"frames":12,"dropped":0,"codec":"avc1.64002a","init":false,"total_ms":365.9}
+{"clip":"crowdrun_1080p_q160_kf16","start":null,"seek":null,"segments":4,"frames":60,"dropped_transcode":0,"resets":0,"decoded":48,"dropped":0,"width":1920,"height":1080,"buffered":[[0,1.2]],"sourceBuffers":["video/mp4; codecs=\"avc1.640028\""],"errors":[],"ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/159.0.8154.57 Mobile/15E148 Safari/604.1","coi":true,"cores":4,"shaka":"v5.3.9"}
+{"clip":"pedestrian_1080p_q160_kf16","segment":0,"frames":16,"dropped":0,"codec":"avc1.640028","init":true,"total_ms":492.6}
+{"clip":"pedestrian_1080p_q160_kf16","segment":1,"frames":12,"dropped":0,"codec":"avc1.640028","init":false,"total_ms":220.6}
+{"clip":"pedestrian_1080p_q160_kf16","segment":2,"frames":16,"dropped":0,"codec":"avc1.640028","init":false,"total_ms":295.2}
+{"clip":"pedestrian_1080p_q160_kf16","segment":3,"frames":16,"dropped":0,"codec":"avc1.640028","init":false,"total_ms":317.6}
+{"clip":"pedestrian_1080p_q160_kf16","segment":4,"frames":16,"dropped":0,"codec":"avc1.640028","init":false,"total_ms":305.9}
+{"clip":"pedestrian_1080p_q160_kf16","segment":5,"frames":12,"dropped":0,"codec":"avc1.640028","init":false,"total_ms":231.6}
+{"clip":"pedestrian_1080p_q160_kf16","start":1.3,"seek":0,"segments":6,"frames":88,"dropped_transcode":0,"resets":1,"decoded":66,"dropped":0,"width":1920,"height":1080,"buffered":[[0,2.4]],"sourceBuffers":["video/mp4; codecs=\"avc1.640028\""],"errors":[],"ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/159.0.8154.57 Mobile/15E148 Safari/604.1","coi":true,"cores":4,"shaka":"v5.3.9"}

@@ -130,8 +130,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ## Shaka Player
 
 - **Where**: peer dependency of `@av2js/shaka-plugin` (`shaka-player >=5.3`), neither included
-  nor copied in the packages. Only the sites assembled by `scripts/build_shaka_site.sh` and
-  `scripts/build_site.sh` ship a copy of it (`vendor/shaka-player/shaka-player.compiled.js`, version 5.3.9), with its
+  nor copied in the packages. Only the site assembled by `scripts/build_site.sh` ships a copy
+  of it (`vendor/shaka-player/shaka-player.compiled.js`, version 5.3.9), with its
   `LICENSE` alongside. The npm package has no NOTICE file.
 - **Licence**: Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0 (full text
   in the npm package's `LICENSE`).
@@ -143,6 +143,14 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   includes parts of modern-normalize (MIT, Sindre Sorhus).
 - **Licence**: MIT, Copyright (c) Tailwind Labs, Inc.
   https://github.com/tailwindlabs/tailwindcss/blob/v3.4.19/LICENSE
+
+## Tears of Steel
+
+- **Where**: the excerpt played by the demo of the website (`streams/tos_extrait` in the site
+  assembled by `scripts/build_site.sh`); not in the repository, not in the npm packages.
+- **Origin**: Tears of Steel, (CC) Blender Foundation | mango.blender.org, re-encoded to AV2 at
+  three resolutions, without sound.
+- **Licence**: Creative Commons Attribution 3.0, https://creativecommons.org/licenses/by/3.0/
 
 ## AOMedia patent licence
 

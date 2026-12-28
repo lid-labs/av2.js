@@ -1,0 +1,4 @@
+{"file": "controlledburn_720p_q160", "frames": 32, "obu_bytes": 181482, "mp4_bytes": 182623, "major_brand": "av02", "brands": ["mp42", "isom", "av02", "iso6"], "sample_entry": "av02", "moof": 1, "identical": true}
+{"file": "crowdrun_1080p_q160", "frames": 32, "obu_bytes": 1459240, "mp4_bytes": 1460381, "major_brand": "av02", "brands": ["mp42", "isom", "av02", "iso6"], "sample_entry": "av02", "moof": 1, "identical": true}
+{"file": "johnny_720p_q160", "frames": 32, "obu_bytes": 34406, "mp4_bytes": 35547, "major_brand": "av02", "brands": ["mp42", "isom", "av02", "iso6"], "sample_entry": "av02", "moof": 1, "identical": true}
+{"file": "pedestrian_1080p_q160", "frames": 32, "obu_bytes": 250795, "mp4_bytes": 251936, "major_brand": "av02", "brands": ["mp42", "isom", "av02", "iso6"], "sample_entry": "av02", "moof": 1, "identical": true}

@@ -4,8 +4,10 @@ AV2 for the browser: [dav2d](https://code.videolan.org/videolan/dav2d) compiled 
 a fragmented MP4 demuxer for `av02` tracks, and a transcoder that turns AV2 segments into H.264
 segments with WebCodecs, ready for Media Source Extensions.
 
-To play AV2 in Shaka Player, use [`@av2js/shaka-plugin`](https://www.npmjs.com/package/@av2js/shaka-plugin),
+To play AV2 in Shaka Player, use [`@av2js/shaka-plugin`](https://github.com/lid-labs/av2.js/tree/main/packages/shaka-plugin),
 which wraps this package.
+
+> Pre-release: the package is not on npm yet.
 
 ```bash
 npm install @av2js/core
