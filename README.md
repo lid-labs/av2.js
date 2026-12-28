@@ -2,6 +2,8 @@
   <img src="docs/assets/header.png" alt="av2.js — play AV2 in any browser without native support" width="100%">
 </h1>
 
+##### English | [简体中文](./README.zh_CN.md)
+
 [![Star on GitHub](https://img.shields.io/github/stars/lid-labs/av2.js?style=for-the-badge&logo=github&label=Star%20on%20GitHub&color=38bdf8)](https://github.com/lid-labs/av2.js)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 
@@ -109,8 +111,8 @@ that were ruled out: [`docs/transcode.md`](docs/transcode.md).
   [`docs/memory.md`](docs/memory.md).
 - **The rule for every change to the decoder.** A change that moves a hash is a bug;
   `scripts/build_core_wasm.sh` checks the kernels against the C code of dav2d (GDF excepted,
-  covered by the hashes) and the hashes against avmdec. It is run by hand: there is no
-  continuous integration yet.
+  covered by the hashes) and the hashes against avmdec. It is run by hand: the
+  continuous integration runs the unit tests only.
 
 ## Packages
 
