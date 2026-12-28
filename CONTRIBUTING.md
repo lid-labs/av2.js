@@ -18,9 +18,10 @@ threads), so the JavaScript packages build and test without the second image.
 ### Test streams
 
 The repository versions only small fixtures (`packages/core/fixtures/`). The end-to-end tests
-read AV2 streams from `work/`, which git ignores. The "Reproduce" sections of `docs/seuil.md`,
-`docs/core-js.md` and `docs/contenu.md` give the commands used; several rely on a sibling
-checkout that is not public yet (issue #88).
+read AV2 streams from `work/`, which git ignores. The "Reproduce" sections of
+`docs/core-js.md` and `docs/content.md` give the commands used; several rely on the AVM
+reference tools and source clips, which the repository does not provide yet (see the
+[roadmap](ROADMAP.md)).
 
 ### Tests
 

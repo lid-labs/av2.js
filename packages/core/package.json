@@ -2,7 +2,25 @@
   "name": "@av2js/core",
   "version": "0.0.0",
   "private": true,
-  "description": "AV2 decoder for the browser: dav2d in WebAssembly and an fMP4 demuxer for av02 tracks",
+  "description": "AV2 video decoder for the browser: dav2d in WebAssembly, an fMP4 demuxer for av02 tracks and an AV2 to H.264 segment transcoder on WebCodecs",
+  "keywords": [
+    "av2",
+    "aomedia",
+    "dav2d",
+    "webassembly",
+    "wasm",
+    "codec",
+    "video",
+    "decoder",
+    "browser",
+    "streaming",
+    "transcoding",
+    "webcodecs",
+    "mse",
+    "mediasource",
+    "mp4",
+    "av02"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -28,6 +46,13 @@
     "README.md"
   ],
   "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/lid-labs/av2.js/issues"
+  },
+  "author": {
+    "name": "Lion informatique et Développement (LID)",
+    "url": "https://www.developpement.ai"
+  },
   "homepage": "https://av2js.dev",
   "repository": {
     "type": "git",
