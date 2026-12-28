@@ -3,8 +3,8 @@
  *
  * Based on hevc.js (packages/core/src/h264-encoder.ts, commit 4b2204f, MIT license, same author):
  * profile chosen by resolution, bitrate of 0.1 bit per pixel, avc format, latency mode
- * chosen by an empty encode. Changes, measured
- * on (Chrome 159 and Firefox 162 on Mac M4 Pro, Playwright's Firefox 157, 22/12/2026):
+ * chosen by an empty encode. Changes, measured on Chrome 159 and Firefox 162 on a Mac M4 Pro
+ * and on Playwright's Firefox 157 (22/12/2026):
  * - `quality` first: in `realtime`, Chrome Mac drops frames without an error when the bitrate
  *   is tight (CrowdRun 1080p at 3 Mbit/s: 60 outputs for 120 frames; hevc.js#442);
  * - B-frame probe: Firefox on Linux reorders in the High profile, not in Baseline;
