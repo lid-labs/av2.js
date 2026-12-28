@@ -1,0 +1,21 @@
+# scripts/kernel_coverage.py, 23/12/2026, dav2d de src/dav2d (binaire st instrumenté), 3 passes par flux
+## 4 flux CTC (work/streams/*_q160.ivf, 60 images)
+gdf: 112978 calls; scale=[5, 8]; w=[64]; h=[24, 56, 64]; edges=[5, 6, 7, 9, 10, 11, 13, 14, 15]
+cdef: 17626233 calls; size=[44, 88]; pri=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]; sec=[0, 1, 2, 4]; damping=[3, 4, 5]
+cdef_dir: 17626233 calls; dir=[0, 1, 2, 3, 4, 5, 6, 7]
+cdef_edges: 17626233 calls; w=[4, 8]; h=[4, 8]; edges=[5, 6, 7, 9, 10, 11, 13, 14, 15]
+wiener: 12049040 calls; bw=[16]; user=[0, 1]; pretrained=[0, 1]; skip=[0]
+prep: 14614795 calls; w=[8, 16, 32, 64]; h=[4, 8, 16, 32, 64]; subpel=[1, 2, 3]; filter=[0, 1, 2]
+prep_c: 31486517 calls; w=[4, 8, 16, 32, 64]; h=[4, 8, 16, 32, 64]; subpel=[0, 1, 2, 3]; filter=[0, 1, 2]
+bilin: 9421806 calls; w=[8, 16, 24, 32, 64]; h=[4, 8, 16, 24, 32, 64]; subpel=[1, 2, 3]
+bilin_c: 2384168 calls; w=[4, 8, 16, 24, 32, 64]; h=[4, 8, 16, 24, 32, 64]; subpel=[0, 1, 2, 3]
+## 7 flux de bord (scripts/encode_edge_streams.sh, 17 images)
+gdf: 35488 calls; scale=[5, 8]; w=[8, 16, 40, 64]; h=[8, 24, 40, 56, 64]; edges=[5, 6, 7, 9, 10, 11, 13, 14, 15, 29, 30, 31, 45, 46, 47]
+cdef: 5790184 calls; size=[44, 88]; pri=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]; sec=[0, 1, 2, 4]; damping=[2, 3, 4, 5, 6]
+cdef_dir: 5790184 calls; dir=[0, 1, 2, 3, 4, 5, 6, 7]
+cdef_edges: 5790184 calls; w=[4, 8]; h=[4, 8]; edges=[5, 6, 7, 9, 10, 11, 13, 14, 15]
+wiener: 1026496 calls; bw=[2, 4, 10, 16]; user=[0, 1]; pretrained=[0, 1]; skip=[0]
+prep: 3341588 calls; w=[8, 16, 32, 64]; h=[4, 8, 16, 32, 64]; subpel=[1, 2, 3]; filter=[0, 1, 2]
+prep_c: 6567476 calls; w=[4, 8, 16, 32, 64]; h=[4, 8, 16, 32, 64]; subpel=[0, 1, 2, 3]; filter=[0, 1, 2]
+bilin: 2204616 calls; w=[8, 16, 24, 32, 64]; h=[4, 8, 16, 24, 32, 64]; subpel=[1, 2, 3]
+bilin_c: 540264 calls; w=[4, 8, 16, 24, 32, 64]; h=[4, 8, 16, 24, 32]; subpel=[0, 1, 2, 3]

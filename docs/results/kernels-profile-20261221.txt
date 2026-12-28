@@ -1,0 +1,76 @@
+# Temps propre par noyau, profil V8 (Node v24.19.0, 1 thread, 3 passes après chauffe), Mac M4 Pro, Docker arm64
+# avant : work/profile (dav2d WASM SIMD, scripts/profile_wasm.sh) ; après : work/profile-k (variante simd-k)
+== gdf_prep|gdf_row
+controlledburn_720p_q160          402 ms ->      88 ms  x4.6
+crowdrun_1080p_q160              8249 ms ->    1826 ms  x4.5
+johnny_720p_q160                 1068 ms ->     242 ms  x4.4
+pedestrian_1080p_q160            2990 ms ->     688 ms  x4.3
+== wiener
+controlledburn_720p_q160          502 ms ->     208 ms  x2.4
+crowdrun_1080p_q160              5504 ms ->    2162 ms  x2.5
+johnny_720p_q160                  650 ms ->     398 ms  x1.6
+pedestrian_1080p_q160            5614 ms ->    1198 ms  x4.7
+== cdef_filter
+controlledburn_720p_q160          149 ms ->      46 ms  x3.3
+crowdrun_1080p_q160               991 ms ->     264 ms  x3.8
+johnny_720p_q160                   63 ms ->      16 ms  x3.9
+pedestrian_1080p_q160            1957 ms ->     463 ms  x4.2
+== cdef_find_dir
+controlledburn_720p_q160           48 ms ->       9 ms  x5.4
+crowdrun_1080p_q160               414 ms ->      99 ms  x4.2
+johnny_720p_q160                   47 ms ->      10 ms  x4.8
+pedestrian_1080p_q160            1520 ms ->     382 ms  x4.0
+
+# Profil par étage de la variante simd-k
+== controlledburn_720p_q160.cpuprofile : 2488 ms échantillonnés
+ 39.7 %  Compensation de mouvement
+ 15.9 %  Vecteurs de mouvement (refmvs)
+  9.0 %  Déblocage
+  8.4 %  Wiener / restauration
+  5.1 %  Transformées inverses
+  4.8 %  GDF (filtre AV2)
+  4.5 %  Reste
+  4.1 %  CCSO (filtre AV2)
+  3.7 %  Entropique + syntaxe
+  2.5 %  CDEF
+  1.2 %  Reconstruction
+  0.9 %  Prédiction intra
+== crowdrun_1080p_q160.cpuprofile : 15661 ms échantillonnés
+ 37.1 %  Compensation de mouvement
+ 15.1 %  GDF (filtre AV2)
+ 13.9 %  Wiener / restauration
+  7.9 %  Vecteurs de mouvement (refmvs)
+  6.6 %  CCSO (filtre AV2)
+  4.9 %  Entropique + syntaxe
+  4.5 %  Déblocage
+  2.7 %  CDEF
+  2.6 %  Transformées inverses
+  2.2 %  Reste
+  1.7 %  Reconstruction
+  0.9 %  Prédiction intra
+== johnny_720p_q160.cpuprofile : 3000 ms échantillonnés
+ 52.4 %  Compensation de mouvement
+ 13.4 %  Wiener / restauration
+ 11.1 %  Vecteurs de mouvement (refmvs)
+ 10.3 %  GDF (filtre AV2)
+  3.8 %  CCSO (filtre AV2)
+  2.9 %  Déblocage
+  2.5 %  Reste
+  1.2 %  CDEF
+  0.8 %  Entropique + syntaxe
+  0.8 %  Transformées inverses
+  0.6 %  Reconstruction
+  0.2 %  Prédiction intra
+== pedestrian_1080p_q160.cpuprofile : 9037 ms échantillonnés
+ 30.4 %  Compensation de mouvement
+ 13.4 %  Wiener / restauration
+ 10.8 %  CDEF
+  9.8 %  GDF (filtre AV2)
+  8.0 %  Déblocage
+  6.9 %  Vecteurs de mouvement (refmvs)
+  6.5 %  Reste
+  4.8 %  Transformées inverses
+  4.8 %  CCSO (filtre AV2)
+  2.0 %  Entropique + syntaxe
+  1.7 %  Prédiction intra
+  1.0 %  Reconstruction

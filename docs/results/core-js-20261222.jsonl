@@ -1,0 +1,16 @@
+{"file":"controlledburn_720p_q160.ivf","variant":"st","threads":1,"frames":60,"hash":"1d6d3e6a","segments":1,"segment_frames":[60],"dav2d":"0.0.1"}
+{"file":"controlledburn_720p_q160.ivf","variant":"mt","threads":4,"frames":60,"hash":"1d6d3e6a","segments":1,"segment_frames":[60],"dav2d":"0.0.1"}
+{"file":"controlledburn_720p_q160_kf16.ivf","variant":"st","threads":1,"frames":60,"hash":"ed276124","segments":4,"segment_frames":[16,16,16,12],"dav2d":"0.0.1"}
+{"file":"controlledburn_720p_q160_kf16.ivf","variant":"mt","threads":4,"frames":60,"hash":"ed276124","segments":4,"segment_frames":[16,16,16,12],"dav2d":"0.0.1"}
+{"file":"crowdrun_1080p_q160.ivf","variant":"st","threads":1,"frames":60,"hash":"bded11b4","segments":1,"segment_frames":[60],"dav2d":"0.0.1"}
+{"file":"crowdrun_1080p_q160.ivf","variant":"mt","threads":4,"frames":60,"hash":"bded11b4","segments":1,"segment_frames":[60],"dav2d":"0.0.1"}
+{"file":"crowdrun_1080p_q160_kf16.ivf","variant":"st","threads":1,"frames":60,"hash":"2b5a8fcb","segments":4,"segment_frames":[16,16,16,12],"dav2d":"0.0.1"}
+{"file":"crowdrun_1080p_q160_kf16.ivf","variant":"mt","threads":4,"frames":60,"hash":"2b5a8fcb","segments":4,"segment_frames":[16,16,16,12],"dav2d":"0.0.1"}
+{"file":"johnny_720p_q160.ivf","variant":"st","threads":1,"frames":60,"hash":"4390b1b6","segments":1,"segment_frames":[60],"dav2d":"0.0.1"}
+{"file":"johnny_720p_q160.ivf","variant":"mt","threads":4,"frames":60,"hash":"4390b1b6","segments":1,"segment_frames":[60],"dav2d":"0.0.1"}
+{"file":"johnny_720p_q160_kf16.ivf","variant":"st","threads":1,"frames":60,"hash":"4ef2c6a0","segments":4,"segment_frames":[16,16,16,12],"dav2d":"0.0.1"}
+{"file":"johnny_720p_q160_kf16.ivf","variant":"mt","threads":4,"frames":60,"hash":"4ef2c6a0","segments":4,"segment_frames":[16,16,16,12],"dav2d":"0.0.1"}
+{"file":"pedestrian_1080p_q160.ivf","variant":"st","threads":1,"frames":60,"hash":"e0dd2a2a","segments":1,"segment_frames":[60],"dav2d":"0.0.1"}
+{"file":"pedestrian_1080p_q160.ivf","variant":"mt","threads":4,"frames":60,"hash":"e0dd2a2a","segments":1,"segment_frames":[60],"dav2d":"0.0.1"}
+{"file":"pedestrian_1080p_q160_kf16.ivf","variant":"st","threads":1,"frames":60,"hash":"71a381d6","segments":4,"segment_frames":[16,16,16,12],"dav2d":"0.0.1"}
+{"file":"pedestrian_1080p_q160_kf16.ivf","variant":"mt","threads":4,"frames":60,"hash":"71a381d6","segments":4,"segment_frames":[16,16,16,12],"dav2d":"0.0.1"}
