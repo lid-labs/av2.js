@@ -187,6 +187,7 @@ and are not redistributed.
 ```bash
 docker build -t av2-bench -f docker/bench.Dockerfile docker
 docker build -t av2-node -f docker/node.Dockerfile docker
+docker build -t av2-wasm -f docker/wasm.Dockerfile docker
 scripts/build_avm.sh                                   # avmenc, avmdec at the commit of the streams
 scripts/build_av2_tools.sh                             # av2_mux, av2_demux
 scripts/fetch_clips.sh                                 # 60 frames of 4 CTC sequences, SHA-256 checked
@@ -195,6 +196,6 @@ scripts/encode_clips.sh 160 5 16                       # kf16 streams (≈ 15 mi
 scripts/encode_edge_streams.sh                         # 7 edge streams (docs/kernels-simd128.md)
 /usr/bin/python3 -I scripts/mp4_roundtrip.py work/streams/*p_q160*.ivf   # the 8 streams of work/mp4/
 scripts/avmdec_ref.sh
-scripts/build_core_wasm.sh                             # 48 decodes, binaries of packages/core/wasm
+scripts/build_core_wasm.sh                             # binaries of packages/core/wasm, checked on every stream
 scripts/test_core_js.sh                                # type check, vitest, build, package, check_results
 ```
