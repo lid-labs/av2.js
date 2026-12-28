@@ -1,0 +1,4 @@
+controlledburn_720p_q160          404 ms ->      85 ms  x4.7
+crowdrun_1080p_q160              8285 ms ->    1874 ms  x4.4
+johnny_720p_q160                 1071 ms ->     241 ms  x4.4
+pedestrian_1080p_q160            3007 ms ->     685 ms  x4.4

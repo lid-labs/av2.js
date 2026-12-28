@@ -1,0 +1,15 @@
+{"file":"controlledburn_318x46_q160.ivf","decoder":"avmdec","avm":"f99503b6fa8041aa1fefe374bd11169e9e0910a0","hash":"5a60665a","yuv_bytes":373014}
+{"file":"controlledburn_720p_q160.ivf","decoder":"avmdec","avm":"f99503b6fa8041aa1fefe374bd11169e9e0910a0","hash":"1d6d3e6a","yuv_bytes":82944000}
+{"file":"controlledburn_720p_q160_kf16.ivf","decoder":"avmdec","avm":"f99503b6fa8041aa1fefe374bd11169e9e0910a0","hash":"ed276124","yuv_bytes":82944000}
+{"file":"crowdrun_1000x562_q110.ivf","decoder":"avmdec","avm":"f99503b6fa8041aa1fefe374bd11169e9e0910a0","hash":"b00977d4","yuv_bytes":14331000}
+{"file":"crowdrun_1080p_q160.ivf","decoder":"avmdec","avm":"f99503b6fa8041aa1fefe374bd11169e9e0910a0","hash":"bded11b4","yuv_bytes":186624000}
+{"file":"crowdrun_1080p_q160_kf16.ivf","decoder":"avmdec","avm":"f99503b6fa8041aa1fefe374bd11169e9e0910a0","hash":"2b5a8fcb","yuv_bytes":186624000}
+{"file":"crowdrun_642x362_q60.ivf","decoder":"avmdec","avm":"f99503b6fa8041aa1fefe374bd11169e9e0910a0","hash":"007b92d3","yuv_bytes":5926302}
+{"file":"johnny_332x204_q160.ivf","decoder":"avmdec","avm":"f99503b6fa8041aa1fefe374bd11169e9e0910a0","hash":"4cae392c","yuv_bytes":1727064}
+{"file":"johnny_712x476_q160.ivf","decoder":"avmdec","avm":"f99503b6fa8041aa1fefe374bd11169e9e0910a0","hash":"a5aeb442","yuv_bytes":8642256}
+{"file":"johnny_720p_q160.ivf","decoder":"avmdec","avm":"f99503b6fa8041aa1fefe374bd11169e9e0910a0","hash":"4390b1b6","yuv_bytes":82944000}
+{"file":"johnny_720p_q160_kf16.ivf","decoder":"avmdec","avm":"f99503b6fa8041aa1fefe374bd11169e9e0910a0","hash":"4ef2c6a0","yuv_bytes":82944000}
+{"file":"pedestrian_1024x576_q200_tiles.ivf","decoder":"avmdec","avm":"f99503b6fa8041aa1fefe374bd11169e9e0910a0","hash":"e83dc6e1","yuv_bytes":15040512}
+{"file":"pedestrian_1080p_q160.ivf","decoder":"avmdec","avm":"f99503b6fa8041aa1fefe374bd11169e9e0910a0","hash":"e0dd2a2a","yuv_bytes":186624000}
+{"file":"pedestrian_1080p_q160_kf16.ivf","decoder":"avmdec","avm":"f99503b6fa8041aa1fefe374bd11169e9e0910a0","hash":"71a381d6","yuv_bytes":186624000}
+{"file":"pedestrian_1916x1076_q235.ivf","decoder":"avmdec","avm":"f99503b6fa8041aa1fefe374bd11169e9e0910a0","hash":"1307574f","yuv_bytes":52571208}
