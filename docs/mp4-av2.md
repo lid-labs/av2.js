@@ -37,11 +37,9 @@ This is the prerequisite for playing AV2 in Shaka Player.
 
 ## Reproduce
 
-Not reproducible from the public repository alone yet: the `av2-bench` image, in which
-`scripts/build_av2_tools.sh` builds the tools, and `scripts/mp4_roundtrip.py` are not published, and
-the streams need tools that are not either (`docs/core-js.md`, "Reproduce").
+The streams of `work/streams/` are made as in `docs/core-js.md`, "Reproduce".
 
 ```bash
 scripts/build_av2_tools.sh
-python3 scripts/mp4_roundtrip.py work/streams/*.ivf   # not published; writes work/mp4/, exits with 1 at the first mismatch
+python3 scripts/mp4_roundtrip.py work/streams/*.ivf   # writes work/mp4/, exits with 1 at the first mismatch
 ```

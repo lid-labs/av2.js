@@ -18,10 +18,13 @@ threads), so the JavaScript packages build and test without the second image.
 ### Test streams
 
 The repository versions only small fixtures (`packages/core/fixtures/`). The end-to-end tests
-read AV2 streams from `work/`, which git ignores. The "Reproduce" sections of
-`docs/core-js.md` and `docs/content.md` give the commands used; several rely on the AVM
-reference tools and source clips, which the repository does not provide yet (see the
-[roadmap](ROADMAP.md)).
+read AV2 streams from `work/`, which git ignores. The "Reproduce" section of
+`docs/core-js.md` rebuilds them (AVM reference encoder, about an hour); the Tears of Steel demo
+streams of `docs/content.md` cannot be rebuilt from the repository yet.
+
+Without these streams, `pnpm test` runs the unit tests on the fixtures alone, as the continuous
+integration does, and reports the corpus tests as skipped. `scripts/test_core_js.sh` sets
+`AV2JS_CORPUS=1`: it then fails if a stream is missing.
 
 ### Tests
 

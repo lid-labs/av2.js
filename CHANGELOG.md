@@ -16,3 +16,7 @@ All notable changes to this project are documented in this file. The format is b
 - README with banner, scope, how it works, browser requirements, performance and verification;
   `ROADMAP.md`, `CODE_OF_CONDUCT.md`; keywords, author and bug tracker in the package manifests;
   Tears of Steel in the third-party notices; social preview image of the website.
+- Continuous integration (type check, unit tests on the fixtures, build) and Dependabot. The tests
+  on the unversioned streams run only with `AV2JS_CORPUS=1`, set by `scripts/test_core_js.sh`.
+- Test streams rebuilt from the repository alone: `docker/bench.Dockerfile`, `scripts/build_avm.sh`,
+  `scripts/fetch_clips.sh`, `scripts/encode_edge_streams.sh`, `scripts/mp4_roundtrip.py`.

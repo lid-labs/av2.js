@@ -40,7 +40,7 @@ interface Pending {
 
 /**
  * Longest wait for the answer to `init`. A worker that stops while it loads the decoder sends
- * nothing, neither an answer nor an error event: seen in Safari iOS after an "Out of memory"
+ * nothing, neither an answer nor an error event: seen in Safari iOS after an "Out of memory".
  * A normal init takes under a second once the files are there; the margin is for
  * the download of the binary (1 MB).
  */

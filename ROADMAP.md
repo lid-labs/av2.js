@@ -7,9 +7,9 @@ Nothing here is a promise of a date.
 
 - Publish `@av2js/core` and `@av2js/shaka-plugin` on npm.
 - Put the website and its live demo online at https://av2js.dev.
-- Continuous integration on the versioned fixtures, so that every pull request is tested.
-- Test streams that anyone can rebuild or download: today the end-to-end tests read streams
-  that the repository does not version.
+- Demo streams (Tears of Steel) that anyone can rebuild: the scripts that encoded them are not
+  published yet.
+- Browser tests in the continuous integration, which today runs the unit tests alone.
 
 ## After
 
