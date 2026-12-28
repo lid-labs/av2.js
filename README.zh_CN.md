@@ -20,7 +20,8 @@ H.264，再通过 [Shaka Player](https://github.com/shaka-project/shaka-player) 
 
 思路与同一作者的 [hevc.js](https://github.com/lid-labs/hevc.js) 相同，这次用于 AV2。
 
-**状态：预发布**，正在向 v0.1.0 推进。软件包尚未发布到 npm；参见[路线图](ROADMAP.md)。
+**状态：v0.1.0**，首个版本：`npm install @av2js/shaka-plugin @av2js/core shaka-player`。
+[在线演示](https://lid-labs.github.io/av2.js/)可直接在浏览器中运行；后续计划见[路线图](ROADMAP.md)。
 
 > 本文档译自英文版 [README.md](./README.md)；如有出入，以英文版为准。
 
