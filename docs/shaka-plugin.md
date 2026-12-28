@@ -59,7 +59,8 @@ three Playwright browsers:
 - **No bundler for the demo**: Shaka through a `<script>` tag (npm package), the plugin as a
   module, an import map for `@av2js/core/client`.
 
-**Shaka version**: 5.3.9. 5.3.10 was released on
+**Shaka version**: 5.3.9 for the measurements of this document (the repository moved to 5.4.0 on
+28 December 2026). 5.3.10 was released on
 22 December 2026 at 11:56 UTC. pnpm's minimum age rule refuses it, and the exception that pnpm then
 adds automatically to `pnpm-workspace.yaml` was removed. Between the two versions, only
 `streaming_engine.js` changes (an iterator reset after the buffer is emptied, Shaka #11219),
