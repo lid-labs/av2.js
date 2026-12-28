@@ -148,7 +148,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ## Tears of Steel
 
 - **Where**: the excerpt played by the demo of the website (`streams/tos_extrait` in the site
-  assembled by `scripts/build_site.sh`); not in the repository, not in the npm packages.
+  assembled by `scripts/build_site.sh`), versioned under `site/streams/tos_extrait`; not in the
+  npm packages.
 - **Origin**: Tears of Steel, (CC) Blender Foundation | mango.blender.org, re-encoded to AV2 at
   three resolutions, without sound.
 - **Licence**: Creative Commons Attribution 3.0, https://creativecommons.org/licenses/by/3.0/
