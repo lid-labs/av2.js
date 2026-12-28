@@ -1,12 +1,11 @@
 # Roadmap
 
-av2.js is in pre-release. This page says what is planned, in the order it is likely to happen.
+av2.js is at v0.1.0. This page says what is planned, in the order it is likely to happen.
 Nothing here is a promise of a date.
 
-## Towards v0.1.0
+## Next
 
-- Publish `@av2js/core` and `@av2js/shaka-plugin` on npm.
-- Put the website and its live demo online at https://av2js.dev.
+- Serve the website from https://av2js.dev (it is online at https://lid-labs.github.io/av2.js/).
 - Demo streams (Tears of Steel) that anyone can rebuild: the scripts that encoded them are not
   published yet.
 - Browser tests in the continuous integration, which today runs the unit tests alone.
