@@ -78,8 +78,7 @@ MP4. This decoding is already compared with avmdec by `scripts/test_core_js.sh` 
 
 ## Reproduce
 
-The kf16 streams cannot be produced from the public repository alone yet (`docs/core-js.md`,
-"Reproduce").
+The kf16 streams are made as in `docs/core-js.md`, "Reproduce".
 
 ```bash
 python3 -I -m unittest discover -s tests -p 'test_*.py'   # kf16 streams required in work/mp4

@@ -83,7 +83,7 @@ shipped binaries) that counts the calls of each kernel by parameters. Full recor
 | Wiener | rows of 16 blocks; transmitted and pre-trained filters | rows of 2, 4 and 10 blocks | odd number of blocks; skip mask (lossless blocks) |
 | `prep_8tap`, `put_bilin` | widths 8 to 64, heights 4 to 64, the three sub-pixel cases, 3 filter types | nothing more | — |
 
-- **Streams** (`scripts/encode_edge_streams.sh`, not published, 4 min): windows of 17 frames cut out
+- **Streams** (`scripts/encode_edge_streams.sh`, 4 min): windows of 17 frames cut out
   of the CTC clips by `scripts/crop_y4m.py`, same RA settings as `encode_clips.sh`, AVM `f99503b6`.
   712×476 (QP 160), 1000×562 (QP 110), 642×362 (QP 60), 1916×1076 (QP 235, 2 tiles), 1024×576 (QP
   200, 4 tiles, GDF unit the size of the superblock), 318×46 (QP 160, less than one superblock
@@ -110,8 +110,8 @@ shipped binaries) that counts the calls of each kernel by parameters. Full recor
 ## Reproduce
 
 Not reproducible from the public repository yet: `scripts/build_kernels_experiment.sh`,
-`scripts/profile_wasm.sh`, `bench/node_bench.mjs` and `bench/profile_compare.py` are not published,
-and the streams need tools that are not either (`docs/core-js.md`, "Reproduce").
+`scripts/profile_wasm.sh`, `bench/node_bench.mjs` and `bench/profile_compare.py` are not published.
+The streams are made as in `docs/core-js.md`, "Reproduce".
 `scripts/build_core_wasm.sh`, which is published, runs the random test on the 8-bit build of the
 decoder. The commands used were:
 

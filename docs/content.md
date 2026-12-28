@@ -5,9 +5,9 @@ Docker VM 10 CPUs, 10 GB; image `av2-bench` (ffmpeg 5.1.9, gcc 12). Raw results:
 `docs/results/tos-calib-20261222.jsonl` (calibration), `docs/results/tos-verif-20261222.jsonl`
 (verification excerpt), `docs/results/tos-film-20261223.jsonl` (whole film).
 
-Of the scripts named below, `scripts/ivf_tool.py`, `scripts/make_dash.py` and
-`scripts/test_shaka_browser.sh` are in the public repository; the others are not published, nor is
-the `av2-bench` image.
+Of the scripts named below, `scripts/ivf_tool.py`, `scripts/make_dash.py`,
+`scripts/mp4_roundtrip.py` and `scripts/test_shaka_browser.sh` are in the public repository; the
+others are not published.
 
 ## Source and licence
 
@@ -218,7 +218,7 @@ SHA-256 of the IVFs, the MP4s and the WebM: in `docs/results/tos-film-20261223.j
 ## Reproduce
 
 Not reproducible from the public repository yet, for lack of the scripts listed as not published at
-the top of this document, of the `av2-bench` image and of the AVM build. The commands used were:
+the top of this document. The commands used were:
 
 ```bash
 scripts/build_svtav2.sh

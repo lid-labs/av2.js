@@ -68,9 +68,8 @@ C version, separate in the SIMD version), over 4 full decodes of each stream:
 ## Reproduce
 
 Not reproducible from the public repository yet: `scripts/build_gdf_experiment.sh`,
-`scripts/profile_wasm.sh`, `bench/node_bench.mjs` and `bench/profile_compare.py` are not published,
-and the streams need tools that are not either (`docs/core-js.md`, "Reproduce"). The commands used
-were:
+`scripts/profile_wasm.sh`, `bench/node_bench.mjs` and `bench/profile_compare.py` are not published.
+The streams are made as in `docs/core-js.md`, "Reproduce". The commands used were:
 
 ```bash
 scripts/build_gdf_experiment.sh             # copy of dav2d + patch → work/wasm/simd-gdf

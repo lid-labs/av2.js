@@ -118,9 +118,8 @@ reference: 336 kB and about 115 kB gzip for the hevc.js decoder, according to it
 ## Reproduce
 
 Not reproducible from the public repository yet: `scripts/build_kernels_experiment.sh` and the bench
-page (`/bench/`) are not published, the streams need tools that are not either (`docs/core-js.md`,
-"Reproduce"), and the certificate for `--tls` (`scripts/make_cert.sh`) is made in the `av2-bench`
-image, not published. The commands used were:
+page (`/bench/`) are not published. The streams are made as in `docs/core-js.md`, "Reproduce".
+The commands used were:
 
 ```bash
 scripts/build_kernels_experiment.sh 2000000   # fresh tree + 3 patches, random test, simd-k and simd-k-mt, hashes

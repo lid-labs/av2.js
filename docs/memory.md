@@ -103,8 +103,7 @@ in a row, each with a new Shaka player, hence a new worker and a new `mt` memory
 ## Reproduce
 
 The DASH streams of `work/dash/tos*` cannot be produced from the public repository alone yet
-(`docs/content.md`, "Reproduce"). `--tls` needs the certificate of `scripts/make_cert.sh`, which
-runs in the `av2-bench` image, not published either.
+(`docs/content.md`, "Reproduce"). `--tls` needs the certificate of `scripts/make_cert.sh`.
 
 ```bash
 scripts/test_core_js.sh                                   # builds packages/core/dist

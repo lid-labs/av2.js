@@ -142,10 +142,11 @@ scripts/test_shaka_plugin.sh   # same for the plugin
 scripts/test_shaka_browser.sh  # the Shaka demo in Chromium, Firefox and WebKit
 ```
 
-The end-to-end tests need AV2 streams under `work/`, which is not versioned.
-[`docs/core-js.md`](docs/core-js.md) and [`docs/content.md`](docs/content.md) give the commands
-that produced them, but they rely on the AVM reference tools and on source clips that the
-repository does not provide yet: see the [roadmap](ROADMAP.md).
+`pnpm install && pnpm -C packages/core build && pnpm test` runs the unit tests on the versioned
+fixtures, as the continuous integration does. The scripts above also run the end-to-end tests,
+which need AV2 streams under `work/`: [`docs/core-js.md`](docs/core-js.md) ("Reproduce") rebuilds
+them with the AVM reference encoder, in about an hour. The Tears of Steel demo streams cannot be
+rebuilt from the repository yet ([`docs/content.md`](docs/content.md)).
 
 [CONTRIBUTING.md](CONTRIBUTING.md) describes the setup, the tests and the pull request process;
 [SECURITY.md](SECURITY.md) says how to report a vulnerability;

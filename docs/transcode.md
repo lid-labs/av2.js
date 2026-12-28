@@ -202,8 +202,7 @@ Decoding alone / encoding alone:
 
 ## Reproduce
 
-The streams of `work/mp4/` cannot be produced from the public repository alone yet
-(`docs/core-js.md`, "Reproduce").
+The streams of `work/mp4/` are made as in `docs/core-js.md`, "Reproduce".
 
 ```bash
 scripts/test_core_js.sh                 # Node tests (53), build, package

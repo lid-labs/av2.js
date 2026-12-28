@@ -58,8 +58,8 @@ What the package contains, how it is verified, what remains.
 
 - **Streams**: the 4 CTC streams (one keyframe, one fragment) and 4 streams re-encoded with a
   keyframe every 16 frames (`scripts/encode_clips.sh 160 5 16`: keyframes 0, 16, 32 and 48,
-  fragments of 16, 16, 16 and 12 frames), put into MP4 by `scripts/mp4_roundtrip.py` (script not
-  published; identical round trip, 4 `moof`). avmdec hashes: `docs/results/core-js-20261222.jsonl`
+  fragments of 16, 16, 16 and 12 frames), put into MP4 by `scripts/mp4_roundtrip.py`
+  (identical round trip, 4 `moof`). avmdec hashes: `docs/results/core-js-20261222.jsonl`
   and `scripts/avmdec_ref.sh`.
 - **Unit tests** (7, `src/av2-sample.test.ts`, crafted OBUs): delimiter absent or present,
   injection at the first sample, at the sync sample and in front of a keyframe, OLK or RAS not
@@ -178,15 +178,22 @@ of `demo/shaka.mjs`). They remain in the JavaScript, which the demos call.
 
 ## Reproduce
 
-Not reproducible from the public repository alone yet. Missing are the `av2-bench` image
-(ffmpeg, gcc), the Linux build of AVM (`avmenc`, `avmdec`), which the scripts read from
-a sibling checkout that is not public, the source clips of `work/clips/`, and
-`scripts/mp4_roundtrip.py`, which wraps the streams into `work/mp4/` with `av2_mux`.
+The streams are rebuilt from a fresh clone. On 28 December 2026 (Mac M4 Pro, Docker arm64, AVM
+`f99503b6`) the IVF streams came out byte for byte identical to those measured here, with the
+same avmdec hashes; the MP4 files differ only by the creation and modification times that
+`av2_mux` writes (18 bytes). The source clips are downloaded from media.xiph.org (about 540 MB)
+and are not redistributed.
 
 ```bash
+docker build -t av2-bench -f docker/bench.Dockerfile docker
 docker build -t av2-node -f docker/node.Dockerfile docker
+scripts/build_avm.sh                                   # avmenc, avmdec at the commit of the streams
+scripts/build_av2_tools.sh                             # av2_mux, av2_demux
+scripts/fetch_clips.sh                                 # 60 frames of 4 CTC sequences, SHA-256 checked
+scripts/encode_clips.sh                                # the 4 CTC streams, one key frame
 scripts/encode_clips.sh 160 5 16                       # kf16 streams (≈ 15 min)
-/usr/bin/python3 -I scripts/mp4_roundtrip.py work/streams/*.ivf   # not published
+scripts/encode_edge_streams.sh                         # 7 edge streams (docs/kernels-simd128.md)
+/usr/bin/python3 -I scripts/mp4_roundtrip.py work/streams/*p_q160*.ivf   # the 8 streams of work/mp4/
 scripts/avmdec_ref.sh
 scripts/build_core_wasm.sh                             # 48 decodes, binaries of packages/core/wasm
 scripts/test_core_js.sh                                # type check, vitest, build, package, check_results

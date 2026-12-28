@@ -250,8 +250,8 @@ iPhone. These are miscounted frames, not lost frames.
 
 ## Reproduce
 
-The streams of `work/mp4/` and the Tears of Steel excerpt cannot be produced from the public
-repository alone yet (`docs/core-js.md` and `docs/content.md`, "Reproduce").
+The streams of `work/mp4/` are made as in `docs/core-js.md`, "Reproduce". The Tears of Steel
+excerpt cannot be produced from the public repository alone yet (`docs/content.md`, "Reproduce").
 
 ```bash
 python3 -I scripts/make_dash.py work/mp4/*_kf16.mp4     # DASH streams → work/dash/
