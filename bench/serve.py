@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Serveur local du banc navigateur : sert les pages du banc, les modules WASM et les flux avec
-les en-têtes COOP/COEP (requis par SharedArrayBuffer, donc par la variante multi-thread), et
-consigne les résultats POSTés par bench/index.html dans work/results/browser.jsonl.
+"""Local server of the browser benchmark: serves the benchmark pages, the WASM modules and the
+streams with the COOP/COEP headers (required by SharedArrayBuffer, hence by the multi-thread
+variant), and records the results POSTed by the benchmark page in work/results/browser.jsonl.
 
-Usage : python3 bench/serve.py [port=8765] [--lan] [--tls]
-  --lan  écoute sur toutes les interfaces (iPhone sur le même Wi-Fi) au lieu de 127.0.0.1
-  --tls  https avec le certificat de work/tls/ (scripts/make_cert.sh). Obligatoire pour mesurer
-         sur iPhone : en http hors localhost, Safari iOS n'active pas le JIT (docs/seuil.md) et
-         la page n'a pas SharedArrayBuffer.
+Usage: python3 bench/serve.py [port=8765] [--lan] [--tls]
+  --lan  listen on all interfaces (iPhone on the same Wi-Fi) instead of 127.0.0.1
+  --tls  https with the certificate of work/tls/ (scripts/make_cert.sh). Required to measure on
+         iPhone: over http outside localhost, iOS Safari does not enable the JIT and the page has
+         no SharedArrayBuffer.
 
-Seuls bench/, work/wasm/, work/streams/, pour la démo de transcodage demo/,
-packages/core/{dist,wasm,fixtures}/ et work/mp4/, et pour la démo Shaka packages/shaka-plugin/dist/,
-work/dash/ et le dist/ de shaka-player installé par pnpm sont servis, sans liste de répertoires.
+Only bench/, work/wasm/, work/streams/, for the transcoding demo demo/,
+packages/core/{dist,wasm,fixtures}/ and work/mp4/, and for the Shaka demo packages/shaka-plugin/dist/,
+work/dash/ and the dist/ of the shaka-player installed by pnpm are served, without directory listings.
 """
 import datetime
 import http.server
@@ -24,15 +24,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESULTS = os.path.join(ROOT, "work", "results", "browser.jsonl")
 SERVED = [os.path.join(ROOT, d) for d in ("bench", os.path.join("work", "wasm"),
                                           os.path.join("work", "streams"),
-                                          # démo de transcodage (demo/transcode.html)
+                                          # transcoding demo (demo/transcode.html)
                                           "demo", os.path.join("packages", "core", "dist"),
                                           os.path.join("packages", "core", "wasm"),
                                           os.path.join("work", "mp4"),
                                           os.path.join("packages", "core", "fixtures"),
-                                          # démo Shaka (demo/shaka.html)
+                                          # Shaka demo (demo/shaka.html)
                                           os.path.join("packages", "shaka-plugin", "dist"),
                                           os.path.join("work", "dash"))]
-# shaka-player : lien pnpm vers node_modules/.pnpm/shaka-player@<version>/…, servi par son chemin réel
+# shaka-player: pnpm link to node_modules/.pnpm/shaka-player@<version>/…, served by its real path
 SERVED.append(os.path.realpath(os.path.join(ROOT, "packages", "shaka-plugin", "node_modules",
                                             "shaka-player", "dist")))
 MAX_POST = 65536
@@ -62,7 +62,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return super().guess_type(path)
 
     def translate_path(self, path):
-        # Chemin réel (liens résolus) ; "" si hors des dossiers servis ou pas un fichier
+        # Real path (links resolved); "" if outside the served folders or not a file
         real = os.path.realpath(super().translate_path(path))
         if os.path.isdir(real):
             real = os.path.join(real, "index.html")
@@ -85,7 +85,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_error(404)
             return
         if self.headers.get("content-type", "").split(";")[0].strip() != "application/json":
-            self.send_error(415)   # impose un preflight CORS aux pages tierces, qu'on ne sert pas
+            self.send_error(415)   # forces a CORS preflight on third-party pages, which we do not answer
             return
         try:
             length = int(self.headers.get("content-length", ""))
@@ -126,7 +126,7 @@ def main():
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         tls = os.path.join(ROOT, "work", "tls")
         ctx.load_cert_chain(os.path.join(tls, "cert.pem"), os.path.join(tls, "key.pem"))
-        # Poignée de main dans le thread du client, pas dans accept() : un client muet ne bloque rien
+        # Handshake in the client thread, not in accept(): a silent client blocks nothing
         server.socket = ctx.wrap_socket(server.socket, server_side=True,
                                         do_handshake_on_connect=False)
         scheme = "https"

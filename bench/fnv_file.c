@@ -1,10 +1,10 @@
-// Empreinte FNV-1a 32 bits d'un fichier, la même que hash_picture() de dav2d_bench.c appliquée à
-// toutes les images : sur un .yuv brut (Y, U, V par image, zone visible), les deux concordent.
+// 32-bit FNV-1a hash of a file, the same as the picture hash of the native benchmark harness (not
+// published) over all frames: on a raw .yuv (Y, U, V per frame, visible area), the two agree.
 #include <stdint.h>
 #include <stdio.h>
 
 int main(int argc, char **argv) {
-    if (argc != 2) { fprintf(stderr, "usage : %s <fichier>\n", argv[0]); return 2; }
+    if (argc != 2) { fprintf(stderr, "usage: %s <file>\n", argv[0]); return 2; }
     FILE *f = fopen(argv[1], "rb");
     if (!f) { perror(argv[1]); return 2; }
     uint32_t h = 2166136261u;

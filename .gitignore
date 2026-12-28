@@ -1,4 +1,4 @@
-# Sources et builds tiers, flux de test, sorties de mesure
+# Third-party sources and builds, test streams, measurement outputs
 work/
 
 *.ivf
@@ -8,7 +8,7 @@ work/
 
 .DS_Store
 
-# JS : dépendances, builds, copies des licences faites au prepack de @av2js/core
+# JS: dependencies, builds, licence copies made at the prepack of @av2js/core
 node_modules/
 packages/*/dist/
 packages/core/LICENSE

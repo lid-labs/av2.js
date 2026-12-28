@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# Test navigateur du transcodage AV2 → H.264 (tests/e2e/transcode.mjs) dans l'image Playwright,
-# Chromium, WebKit et Firefox. Résultats en JSONL dans docs/results/transcode-browser-<date>.jsonl.
+# Browser test of the AV2 → H.264 transcoding (tests/e2e/transcode.mjs) in the Playwright image,
+# Chromium, WebKit and Firefox. Results as JSONL in docs/results/transcode-browser-<date>.jsonl.
 #
-# Usage : scripts/test_transcode_browser.sh
-# Prérequis : paquet construit (scripts/test_core_js.sh), flux kf16 dans work/mp4/
+# Usage: scripts/test_transcode_browser.sh
+# Needs: built package (scripts/test_core_js.sh), kf16 streams in work/mp4/
 # (docs/core-js.md, "Reproduce").
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 IMAGE=mcr.microsoft.com/playwright:v1.64.1-noble
 OUT="docs/results/transcode-browser-$(date +%Y%m%d).jsonl"
-[ -f "$ROOT/packages/core/dist/transcode-worker.js" ] || { echo "paquet non construit : scripts/test_core_js.sh" >&2; exit 1; }
+[ -f "$ROOT/packages/core/dist/transcode-worker.js" ] || { echo "package not built: scripts/test_core_js.sh" >&2; exit 1; }
 
-# Le paquet playwright (même version que l'image) s'installe dans le conteneur, hors du dépôt ;
-# le cache npm est gardé dans un volume nommé.
+# The playwright package (same version as the image) is installed in the container, outside the
+# repository; the npm cache is kept in a named volume.
 docker run --rm --ipc=host -v "$ROOT:/r:ro" -v av2js-npm-cache:/root/.npm "$IMAGE" bash -c '
   set -euo pipefail
   mkdir -p /tmp/pw && cd /tmp/pw

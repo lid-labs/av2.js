@@ -65,13 +65,13 @@ class IvfToolTest(unittest.TestCase):
     def test_concat_refuse_tranche_sans_image_cle_fermee(self):
         ivf(self.path("a.ivf"), chunk())
         ivf(self.path("b.ivf"), [(0, obu(TD) + obu(SEQ) + obu(OLK))])
-        with self.assertRaisesRegex(ValueError, "image clé fermée"):
+        with self.assertRaisesRegex(ValueError, "closed key frame"):
             ivf_tool.concat(self.path("o.ivf"), [self.path("a.ivf"), self.path("b.ivf")])
 
     def test_concat_refuse_en_tete_de_sequence_different(self):
         ivf(self.path("a.ivf"), chunk(seq=b"\x11"))
         ivf(self.path("b.ivf"), chunk(seq=b"\x12"))
-        with self.assertRaisesRegex(ValueError, "en-tête de séquence différent"):
+        with self.assertRaisesRegex(ValueError, "sequence header differs"):
             ivf_tool.concat(self.path("o.ivf"), [self.path("a.ivf"), self.path("b.ivf")])
 
     def test_paquet_tronque_refuse(self):
@@ -80,7 +80,7 @@ class IvfToolTest(unittest.TestCase):
             data = f.read()
         with open(self.path("t.ivf"), "wb") as f:
             f.write(data[:-1])
-        with self.assertRaisesRegex(ValueError, "tronqué"):
+        with self.assertRaisesRegex(ValueError, "truncated"):
             ivf_tool.count(self.path("t.ivf"))
 
     def test_vrai_flux_coupe_aux_images_cles_puis_reassemble(self):

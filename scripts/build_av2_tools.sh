@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Outils d'encapsulation MP4 de l'AV2 (AOMediaCodec/av2-tools, BSD-3-Clause-Clear) : av2_mux et
-# av2_demux, construits dans l'image av2-bench (Linux arm64) sous work/av2-tools/build.
-# av2-tools récupère libisomedia (MPEGGroup/isobmff) sur une branche mobile : le commit obtenu est
-# relevé dans work/av2-tools/ISOBMFF_COMMIT. Leur bitstream_writer.h utilise size_t sans inclure
-# <cstddef> (refusé par GCC 12) : on l'impose par -include, sans toucher aux sources.
+# MP4 packaging tools for AV2 (AOMediaCodec/av2-tools, BSD-3-Clause-Clear): av2_mux and
+# av2_demux, built in the av2-bench image (Linux arm64) under work/av2-tools/build.
+# av2-tools fetches libisomedia (MPEGGroup/isobmff) from a moving branch: the commit obtained is
+# recorded in work/av2-tools/ISOBMFF_COMMIT. Their bitstream_writer.h uses size_t without including
+# <cstddef> (rejected by GCC 12): it is forced with -include, without touching the sources.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-COMMIT=b70de0b92e0a1b8a069ec006528a6bd180e77089   # main du 17/12/2026
+COMMIT=b70de0b92e0a1b8a069ec006528a6bd180e77089   # main as of 17 December 2026
 SRC="$ROOT/work/av2-tools"
 
 if [ ! -d "$SRC/.git" ]; then

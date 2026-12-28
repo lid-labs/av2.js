@@ -5,7 +5,7 @@
 // - full playback of each stream: 4 segments transcoded, 60 frames, no reset, SourceBuffer
 //   in avc1 (never av02), one buffered range from 0 to the duration, 60 frames decoded by the
 //   browser (Playwright's WebKit: at least 55, it counted 57 to 60 depending on the run
-//   on 22/12, for 60 frames transcoded without loss; its counter is not cumulative, all 60
+//   on 22 December 2026, for 60 frames transcoded without loss; its counter is not cumulative, all 60
 //   frames are presented: docs/shaka-plugin.md, "Frames counted by Safari and WebKit");
 // - a fake video/mp4 plugin at APPLICATION priority alongside (slot of the hevc.js plugin);
 // - start at 1.3 s then seek to 0: at least one reset, one buffered range up to the end,
