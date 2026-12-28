@@ -55,8 +55,7 @@ mkdir -p public/av2js
 cp -r node_modules/@av2js/core/dist node_modules/@av2js/core/wasm public/av2js/
 ```
 
-Options, errors and a FAQ are in the README of
-[`@av2js/shaka-plugin`](packages/shaka-plugin).
+Options and errors are in the README of [`@av2js/shaka-plugin`](packages/shaka-plugin).
 
 ## How it works
 
