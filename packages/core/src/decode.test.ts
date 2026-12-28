@@ -137,7 +137,7 @@ for (const name of files) {
       }
     });
 
-    // Issue #72: a seek without reset(). mp4box alone would chain the dts on the previous segment
+    // A seek without reset(). mp4box alone would chain the dts on the previous segment
     test.runIf(segments.length >= 4)("st t1 : segments 0, 2, 0 then 3, without reset", async () => {
       const dec = await AV2Decoder.create({ binary: "st" });
       try {

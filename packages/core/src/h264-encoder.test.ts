@@ -194,7 +194,7 @@ test("colour description: WebCodecs names, BT.709 for what WebCodecs cannot name
   // Each code point on its own: PQ and the identity matrix (RGB) become BT.709, the range is kept
   expect(outputColor({ primaries: 5, transfer: 13, matrix: 0, fullRange: false })).toEqual({ primaries: 5, transfer: 13, matrix: 1, fullRange: false });
   expect(outputColor({ primaries: 9, transfer: 16, matrix: 9, fullRange: true })).toEqual({ primaries: 9, transfer: 1, matrix: 9, fullRange: true });
-  // 8-bit BT.2020 (issue #74): code points kept for the colr box and the VUI, WebCodecs names for the frame
+  // 8-bit BT.2020: code points kept for the colr box and the VUI, WebCodecs names for the frame
   const bt2020 = { primaries: 9, transfer: 14, matrix: 9, fullRange: false };
   expect(outputColor(bt2020)).toEqual(bt2020);
   expect(videoColorSpace(bt2020)).toEqual({ primaries: "bt2020", transfer: "bt709", matrix: "bt2020-ncl", fullRange: false });

@@ -30,7 +30,7 @@ FRAMES = 4
 # name: coded width, coded height, bit depth, chroma ("420" or "444"),
 # crop = conformance window offsets (left, right, top, bottom) in luma samples, or None
 FIXTURES = {
-    # The case of the issue: 1080 lines coded as 1088, the 8 bottom lines cropped
+    # The usual case: 1080 lines coded as 1088, the 8 bottom lines cropped
     "crop_1920x1088_to_1080": (1920, 1088, 8, "420", (0, 0, 0, 8)),
     # All four offsets, even: 144x112 shown as 128x96
     "crop_144x112_to_128x96": (144, 112, 8, "420", (4, 12, 6, 10)),

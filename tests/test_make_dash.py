@@ -63,7 +63,7 @@ class Codecs(unittest.TestCase):
             make_dash.codecs_from_av2c(bytes([0x10, 0]) + av2c(h)[2:])     # VERSION 1
 
 
-# Values read by hand from the av2C by an independent review (22/12), before the script
+# Values read by hand from the av2C independently of the script, before it was written (22 December 2026)
 EXPECTED = {
     "controlledburn_720p_q160_kf16.mp4": ("av02.0003M", 2.0),
     "crowdrun_1080p_q160_kf16.mp4": ("av02.0005M", 1.2),
@@ -77,12 +77,12 @@ class Streams(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "a--b.mp4")
             open(path, "wb").write(open(glob.glob(os.path.join(ROOT, "work", "mp4", "*_kf16.mp4"))[0], "rb").read())
-            with self.assertRaisesRegex(ValueError, "nom de flux"):
+            with self.assertRaisesRegex(ValueError, "stream name"):
                 make_dash.make_dash(path, d)
 
     def test_flux_kf16(self):
         files = sorted(glob.glob(os.path.join(ROOT, "work", "mp4", "*_kf16.mp4")))
-        self.assertEqual([os.path.basename(f) for f in files], sorted(EXPECTED), "flux kf16 absents de work/mp4")
+        self.assertEqual([os.path.basename(f) for f in files], sorted(EXPECTED), "kf16 streams missing from work/mp4")
         with tempfile.TemporaryDirectory() as out:
             for path in files:
                 with self.subTest(os.path.basename(path)):
@@ -142,7 +142,7 @@ class Streams(unittest.TestCase):
         if not (os.path.exists(a) and os.path.exists(b)):
             self.skipTest("work/mp4 absent")
         with tempfile.TemporaryDirectory() as d:
-            with self.assertRaisesRegex(ValueError, "non alignés"):
+            with self.assertRaisesRegex(ValueError, "not aligned"):
                 make_dash.make_ladder("echelle", [a, b], d)
 
 

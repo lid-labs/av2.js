@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Empreinte de référence de chaque flux : sortie d'avmdec (décodeur de référence AVM, build Linux
-# d'av2-encoder) en YUV brut, passée par la même FNV-1a que le banc (bench/fnv_file.c).
-# Sortie : work/results/avmdec_ref.jsonl, lu par scripts/check_results.py
+# Reference hash of each stream: output of avmdec (the AVM reference decoder, Linux build of
+# av2-encoder) as raw YUV, run through the same FNV-1a as the benchmark (bench/fnv_file.c).
+# Output: work/results/avmdec_ref.jsonl, read by scripts/check_results.py
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -9,7 +9,7 @@ ENC_WORK="$(cd "$ROOT/../av2-encoder/work" && pwd)"
 OUT="$ROOT/work/results/avmdec_ref.jsonl"
 mkdir -p "$ROOT/work/results"
 
-# shellcheck disable=SC2016  # script du conteneur, développé dans le conteneur
+# shellcheck disable=SC2016  # container script, expanded inside the container
 caffeinate -i docker run --rm -v "$ENC_WORK:/w:ro" -v "$ROOT:/r" av2-bench bash -euo pipefail -c '
   cc -O2 /r/bench/fnv_file.c -o /tmp/fnv_file
   rev=$(cat /r/work/streams/AVM_COMMIT)

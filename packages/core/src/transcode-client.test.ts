@@ -83,7 +83,7 @@ test("worker load failure: pending and later calls rejected", async () => {
   await expect(c.reset()).rejects.toThrow(/404/);
 });
 
-test("init without an answer: rejected after 30 s, worker terminated, later calls rejected (issue #75)", async () => {
+test("init without an answer: rejected after 30 s, worker terminated, later calls rejected", async () => {
   vi.useFakeTimers();
   const { c, w } = client();
   const p = c.init(Uint8Array.of(1));

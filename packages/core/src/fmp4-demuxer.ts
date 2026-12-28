@@ -220,7 +220,7 @@ export class FMP4Demuxer {
    * Samples of a media segment (moof + mdat), in decoding order.
    * A segment that does not start where the previous one ended (seek, missing segment) is read
    * as after `reset()`: mp4box reads the `tfdt` of the first fragment of an instance only and
-   * would give it the times of a contiguous segment (issue #72).
+   * would give it the times of a contiguous segment.
    * Throws an `Av2Error` (`invalid-container`) on a malformed segment; call `reset()` after it.
    */
   parseSegment(segment: Uint8Array): Av2Sample[] {

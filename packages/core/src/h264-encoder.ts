@@ -3,8 +3,8 @@
  *
  * Based on hevc.js (packages/core/src/h264-encoder.ts, commit 4b2204f, MIT license, same author):
  * profile chosen by resolution, bitrate of 0.1 bit per pixel, avc format, latency mode
- * chosen by an empty encode. Changes, measured by the plan review of PR C
- * (Chrome 159 and Firefox 162 on Mac M4 Pro, Playwright's Firefox 157, 22/12/2026):
+ * chosen by an empty encode. Changes, measured
+ * on (Chrome 159 and Firefox 162 on Mac M4 Pro, Playwright's Firefox 157, 22/12/2026):
  * - `quality` first: in `realtime`, Chrome Mac drops frames without an error when the bitrate
  *   is tight (CrowdRun 1080p at 3 Mbit/s: 60 outputs for 120 frames; hevc.js#442);
  * - B-frame probe: Firefox on Linux reorders in the High profile, not in Baseline;
@@ -48,7 +48,7 @@ export type EncoderFactory = (config: EncoderConfig) => Promise<FrameEncoder>;
 
 // CICP code points (ITU-T H.273) given to WebCodecs under their names. Left out: the identity
 // matrix (RGB, not the 4:2:0 frames we encode), PQ and HLG, which belong to the 10-bit streams
-// the decoder refuses. BT.2020 is kept: an 8-bit SDR stream can declare it (issue #74). Its
+// the decoder refuses. BT.2020 is kept: an 8-bit SDR stream can declare it. Its
 // names are in the WebCodecs specification but not in the DOM types of TypeScript, hence the
 // strings; its 10-bit transfer (14) is the curve of BT.709, the only name WebCodecs has for it.
 const PRIMARIES: Record<number, string> = { 1: "bt709", 5: "bt470bg", 6: "smpte170m", 9: "bt2020" };

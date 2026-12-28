@@ -17,7 +17,7 @@ export default defineConfig([
   },
   {
     // Standalone worker (mp4box included), loaded by URL: a single configuration with index.ts
-    // would move mp4box into a shared chunk (plan review, 22/12)
+    // would move mp4box into a shared chunk
     entry: ["src/transcode-worker.ts"],
     format: ["esm"],
     clean: false,

@@ -34,7 +34,7 @@ const AV2_MIME = /^video\/mp4\s*;.*codecs\s*=\s*"?\s*av02/i;
 /**
  * String declared to Shaka in place of AV2. It is used for `addSourceBuffer` and
  * MediaCapabilities, before any encoding: High profile, level 4.0 (1080p at 30 fps). Chromium,
- * WebKit and Firefox accept that it differs from the real avcC (measured on 22/12, docs/shaka-plugin.md).
+ * WebKit and Firefox accept that it differs from the real avcC (measured on 22 December 2026, docs/shaka-plugin.md).
  */
 export const DECLARED_CODECS = "avc1.640028";
 // Gap tolerated between the end of a segment and the start of the next one before calling it a seek (s)

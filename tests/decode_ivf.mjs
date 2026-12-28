@@ -2,7 +2,7 @@
 // the same decoder. Pass 2: follows the drain of pass 1, without reset (the stream restarts from a
 // key frame, like a closed-GOP segment); a send during the drain must be refused. Pass 3:
 // follows a reset thrown in the middle of a decode (10 packets sent). One JSONL line per pass;
-// FNV-1a hash of the frames in output order, same computation as bench/dav2d_bench.c,
+// FNV-1a hash of the frames in output order, same computation as the native benchmark harness (not published),
 // checked by scripts/check_results.py against avmdec.
 // ts_increasing: the output timestamps (pts of the IVF packet that held the frame) increase
 // strictly; recorded, not required: false in IVF, where one packet carries several frames
@@ -91,4 +91,4 @@ for (const pass of [1, 2, 3]) {
   }));
 }
 m._av2js_decoder_destroy(dec);
-process.exit(0);   // superfluous: Node exits on its own, mt binary included (checked on 22/12)
+process.exit(0);   // superfluous: Node exits on its own, mt binary included (checked on 22 December 2026)
