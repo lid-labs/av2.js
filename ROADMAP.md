@@ -5,7 +5,6 @@ Nothing here is a promise of a date.
 
 ## Next
 
-- Serve the website from https://av2js.dev (it is online at https://lid-labs.github.io/av2.js/).
 - Demo streams (Tears of Steel) that anyone can rebuild: the scripts that encoded them are not
   published yet.
 - Browser tests in the continuous integration, which today runs the unit tests alone.
